@@ -14,7 +14,7 @@ This console tool creates deployment key material and moves an existing deployme
 | --- | --- |
 | `KeyForConnectionStringPassphrase`, `KeyForConnectionStringSalt`, `KeyForConnectionStringVector` | Required. The vector must be exactly 16 ASCII characters. |
 | `AdminKey` | Optional. The encrypted admin key GUID used by the publishing service. Leave it empty to disable admin operations. |
-| `TokenPassPhrase`, `TokenSaltValue`, `TokenInitVector` | Only needed when `ViewRecordsURL` is used. The application at that URL must decrypt tokens with the same values. |
+| `TokenPassPhrase`, `TokenSaltValue`, `TokenInitVector` | Needed when Survey Manager receives a user name, even if `ViewRecordsURL` is not set. When that URL is used, its application must decrypt tokens with the same values. |
 | `DataServiceSharedKey` | Required by remote WCF callers. Use a unique random 64-character hexadecimal key per deployment, and configure the same value in the service host and every caller. |
 
 ## WCF service authorization
