@@ -19,6 +19,8 @@ The production projects target .NET Framework 4.8. Install Visual Studio 2022 (o
 
 When using the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md). Its build runner uses full-framework MSBuild and keeps compiled outputs separate from checked-in binaries. Compilation does not validate deployment, database connectivity, or the missing root web.config.
 
+The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
+
 <H3>Building the Project</H3>
 
 (coming soon) 
