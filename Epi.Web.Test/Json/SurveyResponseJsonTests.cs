@@ -13,7 +13,7 @@ using NUnit.Framework;
 
 namespace Epi.Web.MVC.Test.Json
 {
-    /// <summary>Response JSON produced with Newtonsoft.Json 13.0.1 for survey data consumers.</summary>
+    /// <summary>Response JSON produced with Newtonsoft.Json 13.0.4 for survey data consumers.</summary>
     [TestFixture]
     public class SurveyResponseJsonTests
     {
