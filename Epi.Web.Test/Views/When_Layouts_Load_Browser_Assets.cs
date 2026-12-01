@@ -22,18 +22,6 @@ namespace Epi.Web.MVC.Test.Views
         private const string SurveyManagerLayout = "~/Views/Shared/_LayoutPage2.cshtml";
         private const string ReportLayout = "~/Views/Shared/_LayoutPage3.cshtml";
         private static readonly string[] Layouts = { DesktopLayout, MobileLayout, SurveyManagerLayout, ReportLayout };
-        private static readonly string[] MissingReferenceAllowlist =
-        {
-            "~/Views/Home/Index.Mobile.cshtml:222 ~/Contentcss//images/exclamationcircle.png",
-            "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
-            "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
-        };
-        private static readonly string[] KnownMissingReferencePaths =
-        {
-            "~/Views/Home/Index.Mobile.cshtml:222 ~/Contentcss//images/exclamationcircle.png",
-            "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
-            "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
-        };
         // EIWST returns Index (not View.Mobile); Response.Index redirects rather than rendering Index.
         private static readonly string[] RelativeMediaInUnselectedViews =
         {
@@ -356,7 +344,7 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
-        public void Then_Every_Literal_UrlContent_Reference_Is_Resolved_Or_Explicitly_Allowlisted()
+        public void Then_Every_Literal_UrlContent_Reference_Resolves()
         {
             var missing = WebProject.AllViews()
                 .SelectMany(view => ViewAssetReferences.AppRelativeFiles(WebProject.Read(view))
@@ -364,7 +352,7 @@ namespace Epi.Web.MVC.Test.Views
                     .Select(reference => view + ":" + reference.Value + " " + reference.Key))
                 .ToList();
 
-            Assert.That(missing, Is.EquivalentTo(MissingReferenceAllowlist));
+            Assert.That(missing, Is.Empty);
         }
 
         [Test]
@@ -454,15 +442,27 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
-        public void Then_The_Only_Missing_Local_References_Across_Views_Are_The_Exact_Allowlist()
+        public void Then_No_Local_Asset_Is_Missing_Across_Views_And_Stylesheet_Imports()
         {
-            Assert.That(AllMissingLocalReferences(), Is.EquivalentTo(MissingReferenceAllowlist));
+            Assert.That(AllMissingLocalReferences(), Is.Empty);
         }
 
         [Test]
-        public void Then_The_Missing_Reference_Allowlist_Contains_Only_The_Known_Baseline_Paths()
+        public void Then_Both_Mobile_Themes_Can_Load_Their_Local_Background_Images()
         {
-            Assert.That(MissingReferenceAllowlist, Is.EquivalentTo(KnownMissingReferencePaths));
+            var content = WebProject.CsprojContentItems();
+            foreach (string theme in new[] { "MobileEpiStyle.css", "mobile-epistyle-blue.css" })
+            {
+                string path = "~/Content/css/" + theme;
+                string css = Regex.Replace(WebProject.Read(path), @"/\*.*?\*/", "", RegexOptions.Singleline);
+                var stylesheet = new Uri("https://example.test" + path.Substring(1));
+                var images = Regex.Matches(css, @"url\(\s*['""]?(?<path>[^)'""]+)['""]?\s*\)", RegexOptions.IgnoreCase)
+                    .Cast<Match>().Select(match => new Uri(stylesheet, match.Groups["path"].Value.Trim()))
+                    .Where(uri => uri.Host == stylesheet.Host)
+                    .Select(uri => "~" + uri.AbsolutePath).Distinct().ToList();
+                Assert.That(images, Is.Not.Empty, theme);
+                Assert.That(images.Where(image => !WebProject.FileExists(image) || !content.Contains(image)), Is.Empty, theme);
+            }
         }
 
         // Relative media URLs are retained by location and value; their route-relative base cannot be resolved from a view file.

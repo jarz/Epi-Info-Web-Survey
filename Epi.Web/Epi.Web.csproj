@@ -368,6 +368,7 @@
     <Content Include="Content\images\ajax-loader.gif" />
     <Content Include="Content\images\arrow_left.png" />
     <Content Include="Content\images\arrow_right.png" />
+    <Content Include="Content\images\backform.png" />
     <Content Include="Content\images\bgMainDropShadowGradient.png" />
     <Content Include="Content\images\black_arrow2.png" />
     <Content Include="Content\images\button_check.png" />

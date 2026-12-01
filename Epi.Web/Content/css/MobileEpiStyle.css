@@ -417,11 +417,6 @@ div.MvcFieldWrapper
     margin-top:0.2em;
 }
 
-.ui-icon-myapp-exit {
-	background-image: url('../images/exit1.png');
-	
-}
-
 .ui-controlgroup-label
 {
     display:block !important;
