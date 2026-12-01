@@ -231,7 +231,6 @@ namespace Epi.Web.MVC.Test.Views
                     "style  ~/Content/css/epiwebsurvey_admin.css",
                     "style  ~/Content/css/bootstrap.min.css",
                     "script ~/Scripts/jquery.tools.min.js",
-                    "script ~/Scripts/bootstrapV4.min.js",
                 }
             },
             {
@@ -444,15 +443,14 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
-        public void Then_Survey_Manager_Loads_Bootstrap_4_Whose_jQuery_Guard_Rejects_The_Loaded_jQuery_1_7_1()
+        public void Then_Legacy_jQuery_Layouts_Use_No_Bootstrap_JavaScript()
         {
-            var scripts = AssetsOf(SurveyManagerLayout).Where(asset => asset.Kind == AssetKind.Script).Select(asset => asset.Url).ToList();
-            string bootstrap = WebProject.Read("~/Scripts/bootstrapV4.min.js");
-
-            Assert.That(scripts.IndexOf("~/Scripts/jquery-1.7.1.js"), Is.LessThan(scripts.IndexOf("~/Scripts/bootstrapV4.min.js")));
-            Assert.That(bootstrap, Does.Contain("Bootstrap v4.2.1"));
-            // Static evidence only: in a browser this guard throws, so Bootstrap's JavaScript plugins never register.
-            Assert.That(bootstrap, Does.Contain("Bootstrap's JavaScript requires at least jQuery v1.9.1"));
+            foreach (var layout in WebProject.AllViews().Select(AssetsOf)
+                .Where(assets => assets.Any(asset => asset.Url == "~/Scripts/jquery-1.7.1.js")))
+            {
+                Assert.That(layout.Where(asset => asset.Kind == AssetKind.Script &&
+                    asset.Url.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) >= 0), Is.Empty);
+            }
         }
 
         [Test]

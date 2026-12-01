@@ -339,14 +339,6 @@
 
 
         });
-        $('.btn').on('click', function () {
-            var $this = $(this);
-            $this.button('loading');
-            setTimeout(function () {
-                $this.button('reset');
-            }, 8000);
-        });
-
         $("#TermsDialog").dialog({
             autoOpen: false,
             show: "blind",
@@ -2311,7 +2303,7 @@
                                 </div>
                                 <div class="alert Report-alert alert-warning alert-dismissible fade show" role="alert">
                                     <strong>No available reports!</strong>
-                                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <button type="button" class="close" data-hide="alert" aria-label="Close">
                                         <span aria-hidden="true">&times;</span>
                                     </button>
                                 </div>
