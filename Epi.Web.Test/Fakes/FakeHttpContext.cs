@@ -37,16 +37,19 @@ namespace Epi.Web.MVC.Test.Fakes
     public sealed class FakeRequest : HttpRequestBase
     {
         private readonly Uri _url;
+        private readonly string _applicationPath;
         private readonly string _userAgent;
         private readonly HttpBrowserCapabilitiesBase _browser;
         private readonly HttpCookieCollection _cookies = new HttpCookieCollection();
         private readonly NameValueCollection _headers = new NameValueCollection();
+        private readonly NameValueCollection _serverVariables = new NameValueCollection();
         private readonly NameValueCollection _queryString = new NameValueCollection();
         private readonly NameValueCollection _form = new NameValueCollection();
 
-        public FakeRequest(string url, string userAgent, bool isMobileDevice)
+        public FakeRequest(string url, string userAgent, bool isMobileDevice, string applicationPath = "/")
         {
             _url = new Uri(url);
+            _applicationPath = applicationPath;
             _userAgent = userAgent;
             _browser = new FakeBrowserCapabilities(isMobileDevice);
         }
@@ -56,13 +59,14 @@ namespace Epi.Web.MVC.Test.Fakes
         public override HttpBrowserCapabilitiesBase Browser { get { return _browser; } }
         public override string FilePath { get { return _url.AbsolutePath; } }
         public override string Path { get { return _url.AbsolutePath; } }
-        public override string AppRelativeCurrentExecutionFilePath { get { return "~" + _url.AbsolutePath; } }
+        public override string AppRelativeCurrentExecutionFilePath { get { return VirtualPathUtility.ToAppRelative(_url.AbsolutePath, _applicationPath); } }
         public override string PathInfo { get { return string.Empty; } }
-        public override string ApplicationPath { get { return "/"; } }
+        public override string ApplicationPath { get { return _applicationPath; } }
         public override string HttpMethod { get { return "GET"; } }
         public override Uri UrlReferrer { get { return null; } }
         public override HttpCookieCollection Cookies { get { return _cookies; } }
         public override NameValueCollection Headers { get { return _headers; } }
+        public override NameValueCollection ServerVariables { get { return _serverVariables; } }
         public override NameValueCollection QueryString { get { return _queryString; } }
         public override NameValueCollection Form { get { return _form; } }
     }
@@ -82,9 +86,9 @@ namespace Epi.Web.MVC.Test.Fakes
         private readonly FakeSession _session = new FakeSession();
         private readonly IDictionary _items = new Hashtable();
 
-        public FakeHttpContext(string url, string userAgent, bool isMobileDevice)
+        public FakeHttpContext(string url, string userAgent, bool isMobileDevice, string applicationPath = "/")
         {
-            _request = new FakeRequest(url, userAgent, isMobileDevice);
+            _request = new FakeRequest(url, userAgent, isMobileDevice, applicationPath);
         }
 
         public override HttpRequestBase Request { get { return _request; } }

@@ -30,16 +30,16 @@ else
             
             @if (@Model.DBTestStatus=="Success")
                 {
-                  <img src="../../Content/images/button_check.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/button_check.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 }
                @if (@Model.DBTestStatus=="Error")
                 {
-                  <img src="../../Content/images/error1.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/error1.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                
                   @if (@Model.DBTestStatus == "Incomplete")
                 {
-                  <img src="../../Content/images/sign_warning.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/sign_warning.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                 &nbsp; 
             <label id="DataBaseTest">@Model.DBTestStatus</label>
@@ -48,16 +48,16 @@ else
             <label style="font-weight:normal !important;">Entity connection string Test: </label>
              @if (@Model.EFTestStatus == "Success")
                 {
-                  <img src="../../Content/images/button_check.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/button_check.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 }
                @if (@Model.EFTestStatus == "Error")
                 {
-                  <img src="../../Content/images/error1.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/error1.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                
                   @if (@Model.EFTestStatus == "Incomplete")
                 {
-                  <img src="../../Content/images/sign_warning.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/sign_warning.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                 &nbsp;
             <label id="EFTest" >@Model.EFTestStatus</label>
@@ -66,16 +66,16 @@ else
             <label style="font-weight:normal !important;">Data Service Test: </label>
               @if (@Model.STestStatus == "Success")
                 {
-                  <img src="../../Content/images/button_check.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/button_check.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 }
                @if (@Model.STestStatus == "Error")
                 {
-                  <img src="../../Content/images/error1.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/error1.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                
                   @if (@Model.STestStatus == "Incomplete")
                 {
-                  <img src="../../Content/images/sign_warning.png"  alt="" style="width:20px; vertical-align:text-top;"/>
+                  <img src="@Url.Content("~/Content/images/sign_warning.png")"  alt="" style="width:20px; vertical-align:text-top;"/>
                 } 
                 &nbsp;
             <label id="DataServiceTest" >@Model.STestStatus</label>

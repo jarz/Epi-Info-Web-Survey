@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Web.Mvc;
+using System.Web.Routing;
+using Epi.Web.MVC.Test.Fakes;
 using NUnit.Framework;
 
 namespace Epi.Web.MVC.Test.Views
@@ -18,7 +21,6 @@ namespace Epi.Web.MVC.Test.Views
         private const string MobileLayout = "~/Views/Shared/_Layout.Mobile.cshtml";
         private const string SurveyManagerLayout = "~/Views/Shared/_LayoutPage2.cshtml";
         private const string ReportLayout = "~/Views/Shared/_LayoutPage3.cshtml";
-
         private static readonly string[] Layouts = { DesktopLayout, MobileLayout, SurveyManagerLayout, ReportLayout };
         private static readonly string[] MissingReferenceAllowlist =
         {
@@ -32,17 +34,9 @@ namespace Epi.Web.MVC.Test.Views
             "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
             "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
         };
-        private static readonly string[] KnownUnresolvableRelativeMediaReferences =
+        // EIWST returns Index (not View.Mobile); Response.Index redirects rather than rendering Index.
+        private static readonly string[] RelativeMediaInUnselectedViews =
         {
-            "~/Views/EIWST/Index.cshtml:33 img.src=\"../../Content/images/button_check.png\"",
-            "~/Views/EIWST/Index.cshtml:37 img.src=\"../../Content/images/error1.png\"",
-            "~/Views/EIWST/Index.cshtml:42 img.src=\"../../Content/images/sign_warning.png\"",
-            "~/Views/EIWST/Index.cshtml:51 img.src=\"../../Content/images/button_check.png\"",
-            "~/Views/EIWST/Index.cshtml:55 img.src=\"../../Content/images/error1.png\"",
-            "~/Views/EIWST/Index.cshtml:60 img.src=\"../../Content/images/sign_warning.png\"",
-            "~/Views/EIWST/Index.cshtml:69 img.src=\"../../Content/images/button_check.png\"",
-            "~/Views/EIWST/Index.cshtml:73 img.src=\"../../Content/images/error1.png\"",
-            "~/Views/EIWST/Index.cshtml:78 img.src=\"../../Content/images/sign_warning.png\"",
             "~/Views/EIWST/View.Mobile.cshtml:32 img.src=\"../../Content/images/button_check.png\"",
             "~/Views/EIWST/View.Mobile.cshtml:36 img.src=\"../../Content/images/error1.png\"",
             "~/Views/EIWST/View.Mobile.cshtml:41 img.src=\"../../Content/images/sign_warning.png\"",
@@ -56,12 +50,6 @@ namespace Epi.Web.MVC.Test.Views
             "~/Views/Response/Index.cshtml:158 img.src=\"../../Content/images/arrow_left.png\"",
             "~/Views/Response/Index.cshtml:162 img.src=\"../../Content/images/save.png\"",
             "~/Views/Response/Index.cshtml:176 img.src=\"../../Content/images/arrow_right.png\"",
-            "~/Views/Survey/Index.cshtml:1095 img.src=\"../../Content/images/root.png\"",
-            "~/Views/Survey/Index.cshtml:1096 img.src=\"../../Content/images/uplevel.png\"",
-            "~/Views/Survey/Index.Mobile.cshtml:514 img.src='../../Content/images/button_check.png'",
-            "~/Views/Survey/Index.Mobile.cshtml:639 img.src='../../Content/images/button_check.png'",
-            "~/Views/Survey/Index.Mobile.cshtml:982 img.src=\"../../Content/images/root.png\"",
-            "~/Views/Survey/Index.Mobile.cshtml:983 img.src=\"../../Content/images/uplevel.png\"",
         };
         private static readonly string[] KnownOrphanedBrowserAssets =
         {
@@ -525,13 +513,40 @@ namespace Epi.Web.MVC.Test.Views
             {
                 "~/Views/Shared/OmniturePartial.cshtml:30 img.src=\"@ViewBag.Omniture.MetricUrl\"",
             }));
-            Assert.That(relativeMedia, Is.EquivalentTo(KnownUnresolvableRelativeMediaReferences));
+            Assert.That(relativeMedia, Is.EquivalentTo(RelativeMediaInUnselectedViews));
             Assert.That(quotedExamples.Select(reference => reference.Value), Is.EqualTo(new[]
             {
                 "~/Content/images/double.png",
                 "~/Content/images/single.png",
             }));
             Assert.That(quotedExamples.Select(reference => reference.Quote), Is.EqualTo(new[] { '"', '\'' }));
+        }
+
+        [Test]
+        public void Then_Status_And_Navigation_Images_Stay_Under_The_Application_On_Short_And_Deep_Routes()
+        {
+            const string app = "/synthetic-app";
+            var routes = new RouteCollection();
+            RouteConfig.RegisterRoutes(routes);
+            foreach (string route in new[] { "EIWST/DataService", "EIWST/DataService/test", "Survey/test", "Survey/test/1", "Survey/test/1/false" })
+            {
+                var context = new FakeHttpContext("http://localhost" + app + "/" + route, ControllerTestContext.DesktopUserAgent, false, app);
+                var data = routes.GetRouteData(context);
+                Assert.That(data, Is.Not.Null, route);
+                Assert.That(data.Values["action"], Is.EqualTo("Index"), route);
+                string controller = route.Split('/')[0];
+                Assert.That(data.Values["controller"], Is.EqualTo(controller), route);
+                var helpers = new UrlHelper(new RequestContext(context, data));
+                foreach (string view in controller == "Survey" ? new[] { "Index", "Index.Mobile" } : new[] { "Index" })
+                {
+                    var images = ViewAssetReferences.AppRelativeFiles(WebProject.Read("~/Views/" + controller + "/" + view + ".cshtml"))
+                        .Select(asset => asset.Key).Where(path => path.StartsWith("~/Content/images/", StringComparison.Ordinal));
+                    var expected = controller == "EIWST" ? new[] { "button_check.png", "error1.png", "sign_warning.png" }
+                        : view == "Index.Mobile" ? new[] { "root.png", "uplevel.png", "button_check.png" } : new[] { "root.png", "uplevel.png" };
+                    var urls = images.Select(image => new Uri(context.Request.Url, helpers.Content(image)).AbsolutePath);
+                    Assert.That(expected.Select(name => app + "/Content/images/" + name), Is.SubsetOf(urls.ToArray()), route + " " + view);
+                }
+            }
         }
 
         [Test]
