@@ -250,6 +250,7 @@
     <Compile Include="Repositories\IntegratedReportInfoRepository.cs" />
     <Compile Include="Repositories\IntegratedSurveyAnswerRepository.cs" />
     <Compile Include="Repositories\IntegratedSurveyInfoRepository.cs" />
+    <Compile Include="Repositories\OrganizationAccountRepository.cs" />
     <Compile Include="Repositories\Core\Criterion.cs" />
     <Compile Include="Repositories\Core\IRepository.cs" />
     <Compile Include="Repositories\Core\ISurveyInfoRepository.cs" />

@@ -45,14 +45,14 @@ namespace Epi.Web.MVC
 
             container.RegisterType<Epi.Web.Common.Message.SurveyInfoRequest, Epi.Web.Common.Message.SurveyInfoRequest>();
             container.RegisterType<Epi.Web.Common.Message.CacheDependencyRequest, Epi.Web.Common.Message.CacheDependencyRequest>();
+            container.RegisterType<Epi.Web.WCF.SurveyService.IManagerServiceV4, Epi.Web.WCF.SurveyService.ManagerServiceV4>();
+            container.RegisterType<SurveyResponseXML, SurveyResponseXML>()
+                .Configure<InjectedMembers>()
+                .ConfigureInjectionFor<SurveyResponseXML>(new InjectionConstructor());
 
             if (IsIntegrated)
             {
                 container.RegisterType<Epi.Web.WCF.SurveyService.IDataService, Epi.Web.WCF.SurveyService.DataService>();
-                container.RegisterType<Epi.Web.WCF.SurveyService.IManagerServiceV4 , Epi.Web.WCF.SurveyService.ManagerServiceV4>();
-                container.RegisterType<SurveyResponseXML, SurveyResponseXML>()
-                    .Configure<InjectedMembers>()
-                    .ConfigureInjectionFor<SurveyResponseXML>(new InjectionConstructor());
 
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.ISurveyInfoRepository, Epi.Web.MVC.Repositories.IntegratedSurveyInfoRepository>();
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.ICacheDependencyRepository, Epi.Web.MVC.Repositories.IntegratedCacheDependencyRepository>();
@@ -68,6 +68,7 @@ namespace Epi.Web.MVC
                     ConfigurationManager.AppSettings[Epi.Web.Common.Security.DataServiceAuthentication.SharedKeySetting]));
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.ISurveyInfoRepository, Epi.Web.MVC.Repositories.SurveyInfoRepository>();
                 container.RegisterType<Epi.Web.MVC.Repositories.Core.IReportRepository, Epi.Web.MVC.Repositories.ReportInfoRepository>();
+                container.RegisterType<Epi.Web.MVC.Repositories.Core.IOrganizationAccountRepository, Epi.Web.MVC.Repositories.OrganizationAccountRepository>();
             }
 
             container.RegisterType<Epi.Web.Common.Message.SurveyAnswerRequest, Epi.Web.Common.Message.SurveyAnswerRequest>();

@@ -12,8 +12,8 @@ namespace Epi.Web.MVC.Repositories
 {
     public class ReportInfoRepository : IReportRepository
     {
-        private Epi.Web.WCF.SurveyService.IDataService _iDataService;
-        public ReportInfoRepository(Epi.Web.WCF.SurveyService.IDataService iDataService)
+        private readonly IDataService _iDataService;
+        public ReportInfoRepository(IDataService iDataService)
         {
             _iDataService = iDataService;
         }
