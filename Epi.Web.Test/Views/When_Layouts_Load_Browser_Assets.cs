@@ -20,6 +20,123 @@ namespace Epi.Web.MVC.Test.Views
         private const string ReportLayout = "~/Views/Shared/_LayoutPage3.cshtml";
 
         private static readonly string[] Layouts = { DesktopLayout, MobileLayout, SurveyManagerLayout, ReportLayout };
+        private static readonly string[] MissingReferenceAllowlist =
+        {
+            "~/Views/Home/Index.Mobile.cshtml:222 ~/Contentcss//images/exclamationcircle.png",
+            "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
+            "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
+        };
+        private static readonly string[] KnownMissingReferencePaths =
+        {
+            "~/Views/Home/Index.Mobile.cshtml:222 ~/Contentcss//images/exclamationcircle.png",
+            "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
+            "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
+        };
+        private static readonly string[] KnownUnresolvableRelativeMediaReferences =
+        {
+            "~/Views/EIWST/Index.cshtml:33 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/Index.cshtml:37 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/Index.cshtml:42 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/EIWST/Index.cshtml:51 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/Index.cshtml:55 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/Index.cshtml:60 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/EIWST/Index.cshtml:69 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/Index.cshtml:73 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/Index.cshtml:78 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:32 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:36 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:41 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:50 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:54 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:59 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:68 img.src=\"../../Content/images/button_check.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:72 img.src=\"../../Content/images/error1.png\"",
+            "~/Views/EIWST/View.Mobile.cshtml:77 img.src=\"../../Content/images/sign_warning.png\"",
+            "~/Views/Response/Index.cshtml:116 img.src=\"../../Content/images/error.png\"",
+            "~/Views/Response/Index.cshtml:158 img.src=\"../../Content/images/arrow_left.png\"",
+            "~/Views/Response/Index.cshtml:162 img.src=\"../../Content/images/save.png\"",
+            "~/Views/Response/Index.cshtml:176 img.src=\"../../Content/images/arrow_right.png\"",
+            "~/Views/Survey/Index.cshtml:1095 img.src=\"../../Content/images/root.png\"",
+            "~/Views/Survey/Index.cshtml:1096 img.src=\"../../Content/images/uplevel.png\"",
+            "~/Views/Survey/Index.Mobile.cshtml:514 img.src='../../Content/images/button_check.png'",
+            "~/Views/Survey/Index.Mobile.cshtml:639 img.src='../../Content/images/button_check.png'",
+            "~/Views/Survey/Index.Mobile.cshtml:982 img.src=\"../../Content/images/root.png\"",
+            "~/Views/Survey/Index.Mobile.cshtml:983 img.src=\"../../Content/images/uplevel.png\"",
+        };
+        private static readonly string[] KnownOrphanedBrowserAssets =
+        {
+            "~/Content/bootstrap-theme.css",
+            "~/Content/bootstrap-theme.min.css",
+            "~/Content/bootstrap.css",
+            "~/Content/bootstrap.min.css",
+            "~/Content/css/demos.css",
+            "~/Content/css/jloading-overlay.css",
+            "~/Content/css/jqm-datebox.css",
+            "~/Content/css/jquery-ui-1.8.16.custom.css",
+            "~/Content/css/jquery.simpledialog.0.1.css",
+            "~/Content/jquery.mobile-1.0b3.css",
+            "~/Content/jquery.mobile-1.0b3.min.css",
+            "~/Content/jquery.mobile-1.1.1.min.css",
+            "~/Content/jquery.mobile.structure-1.1.1.min.css",
+            "~/Content/jquery.mobile.theme-1.1.1.css",
+            "~/Content/jquery.mobile.theme-1.1.1.min.css",
+            "~/Content/Site.css",
+            "~/Content/themes/base/jquery.ui.accordion.css",
+            "~/Content/themes/base/jquery.ui.all.css",
+            "~/Content/themes/base/jquery.ui.autocomplete.css",
+            "~/Content/themes/base/jquery.ui.base.css",
+            "~/Content/themes/base/jquery.ui.button.css",
+            "~/Content/themes/base/jquery.ui.core.css",
+            "~/Content/themes/base/jquery.ui.datepicker.css",
+            "~/Content/themes/base/jquery.ui.dialog.css",
+            "~/Content/themes/base/jquery.ui.progressbar.css",
+            "~/Content/themes/base/jquery.ui.resizable.css",
+            "~/Content/themes/base/jquery.ui.selectable.css",
+            "~/Content/themes/base/jquery.ui.slider.css",
+            "~/Content/themes/base/jquery.ui.tabs.css",
+            "~/Content/themes/base/jquery.ui.theme.css",
+            "~/Content/themes/D.css",
+            "~/Content/themes/D.min.css",
+            "~/Content/themes/EpiTheme.css",
+            "~/Content/themes/EpiTheme.min.css",
+            "~/Scripts/_references.js",
+            "~/Scripts/autoNumeric-1.7.4.js",
+            "~/Scripts/bootstrap.js",
+            "~/Scripts/bootstrap.min.js",
+            "~/Scripts/jloading-overlay.js",
+            "~/Scripts/jqm-datebox.core.js",
+            "~/Scripts/jqm-datebox.mode.flipbox.js",
+            "~/Scripts/jqm-docs.js",
+            "~/Scripts/jquery-1.5.1.js",
+            "~/Scripts/jquery-1.5.1.min.js",
+            "~/Scripts/jquery-1.6.2.min.js",
+            "~/Scripts/jquery-1.6.3-vsdoc.js",
+            "~/Scripts/jquery-1.6.3.js",
+            "~/Scripts/jquery-1.6.min.js",
+            "~/Scripts/jquery-1.9.1.intellisense.js",
+            "~/Scripts/jquery-1.9.1.js",
+            "~/Scripts/jquery-1.9.1.min.js",
+            "~/Scripts/jquery-ui-1.8.12.js",
+            "~/Scripts/jquery-ui-1.8.12.min.js",
+            "~/Scripts/jquery.js",
+            "~/Scripts/jquery.mobile-1.0b3.js",
+            "~/Scripts/jquery.mobile-1.0b3.min.js",
+            "~/Scripts/jquery.mobile-1.1.1.min.js",
+            "~/Scripts/jquery.number_format.js",
+            "~/Scripts/jquery.simpledialog.0.1.min.js",
+            "~/Scripts/jquery.ui.all.css",
+            "~/Scripts/jquery.unobtrusive-ajax.js",
+            "~/Scripts/jquery.unobtrusive-ajax.min.js",
+            "~/Scripts/jquery.validate-vsdoc.js",
+            "~/Scripts/jquery.validate.js",
+            "~/Scripts/jquery.validate.min.js",
+            "~/Scripts/jquery.validate.unobtrusive.js",
+            "~/Scripts/jquery.validate.unobtrusive.min.js",
+            "~/Scripts/knockout-2.0.0.debug.js",
+            "~/Scripts/knockout-2.0.0.js",
+            "~/Scripts/MobileCheckCodeEngine.js",
+            "~/Scripts/modernizr-2.0.6-development-only.js",
+        };
 
         // Both CUSTOM_THEME branches appear because the server renders exactly one of them per request.
         private static readonly Dictionary<string, string[]> ExpectedLoadOrder = new Dictionary<string, string[]>
@@ -150,38 +267,155 @@ namespace Epi.Web.MVC.Test.Views
             return ViewAssetReferences.ScriptsAndStylesheets(WebProject.Read(layout));
         }
 
+        private static IList<AssetReference> AssetsInAllViews()
+        {
+            return WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.ScriptsAndStylesheets(WebProject.Read(view)))
+                .ToList();
+        }
+
+        private static IList<MediaAssetReference> MediaAssetsInAllViews()
+        {
+            return WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.MediaReferences(WebProject.Read(view), view))
+                .ToList();
+        }
+
+        private static IList<string> CssImports(IEnumerable<AssetReference> stylesheets)
+        {
+            return stylesheets
+                .Where(asset => asset.IsAppRelative && asset.Kind == AssetKind.Stylesheet)
+                .SelectMany(asset => ViewAssetReferences.CssImports(asset.Url))
+                .Where(path => path.StartsWith("~/", StringComparison.Ordinal))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        private static string AppRelativePath(MediaAssetReference reference)
+        {
+            return reference.Kind == MediaAssetKind.RootRelative ? "~" + reference.Value : reference.Value;
+        }
+
+        private static IList<string> AllMissingLocalReferences()
+        {
+            var references = new List<string>();
+            foreach (string view in WebProject.AllViews())
+            {
+                string source = WebProject.Read(view);
+                references.AddRange(ViewAssetReferences.ScriptsAndStylesheets(source)
+                    .Where(asset => asset.IsAppRelative)
+                    .Select(asset => view + ":" + asset.Line + " " + asset.Url));
+                references.AddRange(ViewAssetReferences.AppRelativeFiles(source)
+                    .Select(reference => view + ":" + reference.Value + " " + reference.Key));
+
+                foreach (AssetReference stylesheet in ViewAssetReferences.ScriptsAndStylesheets(source)
+                    .Where(asset => asset.IsAppRelative && asset.Kind == AssetKind.Stylesheet))
+                {
+                    references.AddRange(ViewAssetReferences.CssImports(stylesheet.Url)
+                        .Where(path => path.StartsWith("~/", StringComparison.Ordinal))
+                        .Select(path => view + ":" + stylesheet.Line + " " + path));
+                }
+            }
+
+            return references.Where(reference => !WebProject.FileExists(PathFromReference(reference))).ToList();
+        }
+
+        private static string PathFromReference(string reference)
+        {
+            return reference.Substring(reference.LastIndexOf(' ') + 1);
+        }
+
+        private static IList<string> OrphanedBrowserAssets()
+        {
+            ISet<string> referenced = new HashSet<string>(
+                AssetsInAllViews().Where(asset => asset.IsAppRelative).Select(asset => asset.Url),
+                StringComparer.OrdinalIgnoreCase);
+            foreach (string view in WebProject.AllViews())
+            {
+                foreach (KeyValuePair<string, int> reference in ViewAssetReferences.AppRelativeFiles(WebProject.Read(view)))
+                {
+                    referenced.Add(reference.Key);
+                }
+            }
+
+            foreach (string import in CssImports(AssetsInAllViews()))
+            {
+                referenced.Add(import);
+            }
+
+            return WebProject.BrowserAssetFiles().Where(path => !referenced.Contains(path)).ToList();
+        }
+
         [TestCaseSource(nameof(Layouts))]
         public void Then_Scripts_And_Stylesheets_Load_In_The_Characterized_Order(string layout)
         {
             Assert.That(AssetsOf(layout).Select(asset => asset.ToString()), Is.EqualTo(ExpectedLoadOrder[layout]));
         }
 
-        [TestCaseSource(nameof(Layouts))]
-        public void Then_Every_Local_Asset_And_Css_Import_Exists_On_Disk(string layout)
+        [Test]
+        public void Then_Every_Local_Script_And_Stylesheet_Reference_Across_Views_Exists_On_Disk()
         {
-            var local = AssetsOf(layout).Where(asset => asset.IsAppRelative).ToList();
+            var local = AssetsInAllViews().Where(asset => asset.IsAppRelative).ToList();
             var paths = local.Select(asset => asset.Url)
-                .Concat(local.Where(asset => asset.Kind == AssetKind.Stylesheet).SelectMany(asset => ViewAssetReferences.CssImports(asset.Url)))
+                .Concat(CssImports(local))
+                .ToList();
+            var localMedia = MediaAssetsInAllViews()
+                .Where(asset => asset.Kind == MediaAssetKind.AppRelative || asset.Kind == MediaAssetKind.RootRelative)
                 .ToList();
 
             Assert.That(paths, Is.Not.Empty);
             Assert.That(paths.Where(path => !WebProject.FileExists(path)), Is.Empty);
+            Assert.That(localMedia.Where(asset => !WebProject.FileExists(AppRelativePath(asset))).Select(asset => asset.ToString()), Is.Empty);
         }
 
-        [TestCaseSource(nameof(Layouts))]
-        public void Then_Every_Local_Asset_Is_Published_As_Project_Content(string layout)
+        [Test]
+        public void Then_Every_Literal_UrlContent_Reference_Is_Resolved_Or_Explicitly_Allowlisted()
+        {
+            var missing = WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.AppRelativeFiles(WebProject.Read(view))
+                    .Where(reference => !WebProject.FileExists(reference.Key))
+                    .Select(reference => view + ":" + reference.Value + " " + reference.Key))
+                .ToList();
+
+            Assert.That(missing, Is.EquivalentTo(MissingReferenceAllowlist));
+        }
+
+        [Test]
+        public void Then_Every_Local_Script_And_Stylesheet_Reference_Is_Published_As_Project_Content()
         {
             ISet<string> content = WebProject.CsprojContentItems();
 
-            var unpublished = AssetsOf(layout).Where(asset => asset.IsAppRelative && !content.Contains(asset.Url)).Select(asset => asset.Url);
+            var local = AssetsInAllViews().Where(asset => asset.IsAppRelative).ToList();
+            var unpublished = local.Select(asset => asset.Url)
+                .Concat(CssImports(local))
+                .Where(path => !content.Contains(path));
+            var unpublishedMedia = MediaAssetsInAllViews()
+                .Where(asset => asset.Kind == MediaAssetKind.AppRelative || asset.Kind == MediaAssetKind.RootRelative)
+                .Where(asset => !content.Contains(AppRelativePath(asset)))
+                .Select(asset => asset.ToString())
+                .ToList();
+
+            Assert.That(unpublished, Is.Empty);
+            Assert.That(unpublishedMedia, Is.Empty);
+        }
+
+        [Test]
+        public void Then_Every_Existing_Literal_UrlContent_Asset_Is_Published_As_Project_Content()
+        {
+            ISet<string> content = WebProject.CsprojContentItems();
+            var unpublished = WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.AppRelativeFiles(WebProject.Read(view)))
+                .Select(reference => reference.Key)
+                .Where(WebProject.FileExists)
+                .Where(path => !content.Contains(path));
 
             Assert.That(unpublished, Is.Empty);
         }
 
         [Test]
-        public void Then_External_Assets_Are_Fetched_Without_Subresource_Integrity()
+        public void Then_External_Asset_Urls_Are_Identified_Separately_From_Local_Assets()
         {
-            var external = Layouts.SelectMany(layout => AssetsOf(layout).Where(asset => !asset.IsAppRelative)).ToList();
+            var external = AssetsInAllViews().Where(asset => !asset.IsAppRelative).ToList();
 
             Assert.That(external.Select(asset => asset.Url), Is.EquivalentTo(new[]
             {
@@ -189,8 +423,20 @@ namespace Epi.Web.MVC.Test.Views
                 "https://fonts.googleapis.com/css?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Two+Tone|Material+Icons+Round|Material+Icons+Sharp",
                 "https://code.jquery.com/jquery-1.12.4.js",
                 "https://code.jquery.com/ui/1.12.1/jquery-ui.js",
+                "https://unpkg.com/xlsx/dist/xlsx.full.min.js",
+                "https://cdn.jsdelivr.net/npm/json2csv",
             }));
-            Assert.That(external.Where(asset => asset.HasIntegrity), Is.Empty, "No layout currently pins an external asset with an integrity hash.");
+
+            var externalMedia = MediaAssetsInAllViews().Where(asset => asset.Kind == MediaAssetKind.External).Select(asset => asset.ToString());
+            Assert.That(externalMedia, Is.Empty, "No active external image or media attributes are currently present in views.");
+        }
+
+        [Test]
+        public void Then_Integrity_Metadata_Is_Tracked_Separately_For_All_View_Assets()
+        {
+            var integrity = AssetsInAllViews().Where(asset => asset.HasIntegrity).Select(asset => asset.Url);
+
+            Assert.That(integrity, Is.Empty, "No view currently supplies subresource integrity metadata.");
         }
 
         [TestCase(DesktopLayout, new[] { "1.7.1" })]
@@ -222,23 +468,76 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
-        public void Then_The_Only_Missing_App_Relative_Files_In_Views_Are_The_Known_Defects()
+        public void Then_The_Only_Missing_Local_References_Across_Views_Are_The_Exact_Allowlist()
         {
-            var missing = WebProject.AllViews()
-                .SelectMany(view => ViewAssetReferences.AppRelativeFiles(WebProject.Read(view))
-                    .Where(reference => !WebProject.FileExists(reference.Key))
+            Assert.That(AllMissingLocalReferences(), Is.EquivalentTo(MissingReferenceAllowlist));
+        }
+
+        [Test]
+        public void Then_The_Missing_Reference_Allowlist_Contains_Only_The_Known_Baseline_Paths()
+        {
+            Assert.That(MissingReferenceAllowlist, Is.EquivalentTo(KnownMissingReferencePaths));
+        }
+
+        // Relative media URLs are retained by location and value; their route-relative base cannot be resolved from a view file.
+        [Test]
+        public void Then_Dynamic_And_Relative_Media_References_Are_Classified_Separately()
+        {
+            var dynamicUrlContent = WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.DynamicUrlContentLines(WebProject.Read(view))
+                    .Select(line => view + ":" + line))
+                .ToList();
+            var dynamicAttributes = WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.DynamicAssetAttributes(WebProject.Read(view), view))
+                .ToList();
+            var applicationRoot = WebProject.AllViews()
+                .SelectMany(view => ViewAssetReferences.UrlContentLiterals(WebProject.Read(view))
+                    .Where(reference => reference.Key == "~")
                     .Select(reference => view + ":" + reference.Value + " " + reference.Key))
                 .ToList();
+            var dynamicMedia = MediaAssetsInAllViews()
+                .Where(reference => reference.Kind == MediaAssetKind.Dynamic)
+                .Select(reference => reference.ToString());
+            var relativeMedia = MediaAssetsInAllViews()
+                .Where(reference => reference.Kind == MediaAssetKind.Relative)
+                .Select(reference => reference.ToString());
+            var quotedExamples = ViewAssetReferences.MediaReferences(
+                "<script>var html = \"<img src=\\\"~/Content/images/double.png\\\">\";</script><img src='~/Content/images/single.png'>",
+                "~/Views/AssetParserFixture.cshtml").ToList();
 
-            // Known defects, not fixed here. Both images render only when TECHNICAL_SUPPORT_IS_ENABLED is TRUE and are absent
-            // from Git history; the mobile notice image path drops a '/' (the file is ~/Content/css/images/exclamationcircle.png)
-            // and renders only when ModerateEnv is TRUE.
-            Assert.That(missing, Is.EquivalentTo(new[]
+            Assert.That(dynamicUrlContent, Is.EquivalentTo(new[]
             {
-                "~/Views/Home/Index.Mobile.cshtml:222 ~/Contentcss//images/exclamationcircle.png",
-                "~/Views/Shared/FooterPartial.cshtml:18 ~/Content/images/email1.png",
-                "~/Views/Shared/FooterPartial.cshtml:21 ~/Content/images/phone.png",
+                "~/Views/Home/Index.cshtml:142",
+                "~/Views/Home/Index.Mobile.cshtml:182",
+                "~/Views/Shared/FooterPartial.cshtml:31",
             }));
+            Assert.That(dynamicAttributes, Is.EquivalentTo(new[]
+            {
+                "~/Views/Shared/OmniturePartial.cshtml:4 script src",
+                "~/Views/Shared/OmniturePartial.cshtml:5 script src",
+                "~/Views/Shared/OmniturePartial.cshtml:30 img src",
+            }));
+            Assert.That(applicationRoot, Is.EquivalentTo(new[]
+            {
+                "~/Views/FormResponse/Index.Mobile.cshtml:266 ~",
+            }));
+            Assert.That(dynamicMedia, Is.EquivalentTo(new[]
+            {
+                "~/Views/Shared/OmniturePartial.cshtml:30 img.src=\"@ViewBag.Omniture.MetricUrl\"",
+            }));
+            Assert.That(relativeMedia, Is.EquivalentTo(KnownUnresolvableRelativeMediaReferences));
+            Assert.That(quotedExamples.Select(reference => reference.Value), Is.EqualTo(new[]
+            {
+                "~/Content/images/double.png",
+                "~/Content/images/single.png",
+            }));
+            Assert.That(quotedExamples.Select(reference => reference.Quote), Is.EqualTo(new[] { '"', '\'' }));
+        }
+
+        [Test]
+        public void Then_Unreferenced_Local_JavaScript_And_Stylesheets_Match_The_Orphan_Snapshot()
+        {
+            Assert.That(OrphanedBrowserAssets(), Is.EquivalentTo(KnownOrphanedBrowserAssets));
         }
     }
 }
