@@ -96,6 +96,7 @@ namespace Epi.Web.MVC.Test.Fakes
         public override HttpSessionStateBase Session { get { return _session; } }
         public override IDictionary Items { get { return _items; } }
         public override DateTime Timestamp { get { return new DateTime(2024, 1, 1); } }
+        public override object GetService(Type serviceType) { return null; }
     }
 
     public static class ControllerTestContext
