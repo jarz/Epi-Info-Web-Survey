@@ -15,8 +15,7 @@ using System.Data.SqlClient;
 using System.Data;
 using Epi.Web.Common;
 using System.Globalization;
-using System.Data.Objects.SqlClient;
-using System.Data.Objects;
+using System.Data.Entity;
 
 namespace Epi.Web.EF
 {
@@ -1722,7 +1721,7 @@ namespace Epi.Web.EF
                     var Query4 = //(
                                         from response in Context.SurveyResponses
                                         where response.SurveyId == Id
-                                        group response by new { Date = EntityFunctions.TruncateTime(response.DateCreated) } into g
+                                        group response by new { Date = DbFunctions.TruncateTime(response.DateCreated) } into g
                                         select new
                                         {
                                             Date = g.Key,

@@ -1,7 +1,6 @@
 ﻿using System.Configuration;
 using System;
 using Epi.Web.Common.Security;
-using System.Data.EntityClient;
 
 namespace Epi.Web.EF
 {

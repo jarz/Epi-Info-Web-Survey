@@ -7,7 +7,6 @@ using System.Collections.Generic;
 //using System.Linq.Dynamic;
 using Epi.Web.Interfaces.DataInterfaces;
 using Epi.Web.Common.BusinessObject;
-using System.Data.Objects;
 using System.Data.SqlClient;
 using System.Data;
 using Epi.Web.Common.Extension;
