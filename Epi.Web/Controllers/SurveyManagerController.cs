@@ -1693,7 +1693,7 @@ namespace Epi.Web.MVC.Controllers
 
         }
         [HttpPost]
-        public JsonResult GetJsonResponse(string surveyid,string PublisherKey,bool IsDraft,int PageSize=100 ,int PageNumber = 1)
+        public ActionResult GetJsonResponse(string surveyid,string PublisherKey,bool IsDraft,int PageSize=100 ,int PageNumber = 1)
         {
             var IsAuthenticated = System.Web.HttpContext.Current.User.Identity.IsAuthenticated;
             var _PublisherKey = GetUserPublishKey(surveyid);
@@ -1709,13 +1709,7 @@ namespace Epi.Web.MVC.Controllers
                 // You could always read the value from the config section mentioned above.
                 serializer.MaxJsonLength = Int32.MaxValue;
 
-                var resultData =  jsonContent;
-                var result = new JsonResult
-                {
-                    Data = serializer.Serialize(resultData),
-                    ContentType = "application/json"
-                };
-                return result;
+                return Content(serializer.Serialize(jsonContent), "application/json");
 
                // return ReturnJson;
             }

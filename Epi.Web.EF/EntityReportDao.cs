@@ -159,7 +159,7 @@ namespace Epi.Web.EF
 
                     var Query = Context.SurveyReportsInfoes.Where(x => x.ReportId == reportid);//.OrderBy(x=>x.GadgetNumber);
 
-                    foreach (var item in Query) {
+                    foreach (var item in Query.ToList()) {
 
                         ReportInfoBO = Mapper.ToReportInfoBO(item);
                         ReportInfoBOList.Add(ReportInfoBO);
