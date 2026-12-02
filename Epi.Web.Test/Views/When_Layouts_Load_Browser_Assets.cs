@@ -88,6 +88,7 @@ namespace Epi.Web.MVC.Test.Views
             "~/Scripts/jquery-1.6.2.min.js",
             "~/Scripts/jquery-1.6.3-vsdoc.js",
             "~/Scripts/jquery-1.6.3.js",
+            "~/Scripts/jquery-1.6.3.min.js",
             "~/Scripts/jquery-1.6.min.js",
             "~/Scripts/jquery-1.9.1.intellisense.js",
             "~/Scripts/jquery-1.9.1.js",
@@ -166,7 +167,6 @@ namespace Epi.Web.MVC.Test.Views
                     "style  ~/Content/css/TabletEpiStyle.css",
                     "style  ~/Content/css/awesomplete.css",
                     "script ~/Scripts/mobileautocomplete.js",
-                    "script ~/Scripts/jquery-1.6.3.min.js",
                     "script ~/Scripts/jquery-1.7.1.js",
                     "script ~/Scripts/jquery.validationEngine.js",
                     "script ~/Scripts/jquery.validationEngine-en.js",
@@ -420,7 +420,7 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [TestCase(DesktopLayout, new[] { "1.7.1" })]
-        [TestCase(MobileLayout, new[] { "1.6.3", "1.7.1" })]
+        [TestCase(MobileLayout, new[] { "1.7.1" })]
         [TestCase(SurveyManagerLayout, new[] { "1.7.1" })]
         [TestCase(ReportLayout, new string[0])]
         public void Then_Local_jQuery_Core_Versions_Match_The_Loaded_File_Headers(string layout, string[] expectedVersions)
@@ -431,7 +431,6 @@ namespace Epi.Web.MVC.Test.Views
                 .Where(match => match.Success)
                 .Select(match => match.Groups["version"].Value);
 
-            // The mobile layout loads two jQuery cores; the later 1.7.1 replaces the 1.6.3 global.
             Assert.That(versions, Is.EqualTo(expectedVersions));
         }
 
