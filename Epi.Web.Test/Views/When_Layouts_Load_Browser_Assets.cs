@@ -398,8 +398,7 @@ namespace Epi.Web.MVC.Test.Views
                 "https://fonts.googleapis.com/css?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Two+Tone|Material+Icons+Round|Material+Icons+Sharp",
                 "https://code.jquery.com/jquery-1.12.4.js",
                 "https://code.jquery.com/ui/1.12.1/jquery-ui.js",
-                "https://unpkg.com/xlsx/dist/xlsx.full.min.js",
-                "https://cdn.jsdelivr.net/npm/json2csv",
+                "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
             }));
 
             var externalMedia = MediaAssetsInAllViews().Where(asset => asset.Kind == MediaAssetKind.External).Select(asset => asset.ToString());
@@ -411,7 +410,13 @@ namespace Epi.Web.MVC.Test.Views
         {
             var integrity = AssetsInAllViews().Where(asset => asset.HasIntegrity).Select(asset => asset.Url);
 
-            Assert.That(integrity, Is.Empty, "No view currently supplies subresource integrity metadata.");
+            Assert.That(integrity, Is.EqualTo(new[]
+            {
+                "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+            }));
+            Assert.That(
+                WebProject.Read("~/Views/SurveyManager/Index.cshtml"),
+                Does.Contain("integrity=\"sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT\" crossorigin=\"anonymous\""));
         }
 
         [TestCase(DesktopLayout, new[] { "1.7.1" })]
