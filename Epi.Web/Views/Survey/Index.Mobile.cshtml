@@ -825,10 +825,11 @@ function successFunc(data, status) {
     function GetAutoComplete_Val(obj, SurveyId, TableName) {
 
         var availableTags = new Array();
-        var signoutUrl = '@Url.Action("GetAutoCompleteList", "Survey")' + '?SourceTableName=' + TableName + '&SelectedValue=' + obj.value + '&SurveyId=' + SurveyId;
+        var autoCompleteUrl = '@Url.Action("GetAutoCompleteList", "Survey")';
 
         $.ajax({
-            url: signoutUrl,
+            url: autoCompleteUrl,
+            data: { SourceTableName: TableName, SelectedValue: obj.value, SurveyId: SurveyId },
             type: 'GET',
             contentType: 'application/json; charset=utf-8',
             dataType: "json",

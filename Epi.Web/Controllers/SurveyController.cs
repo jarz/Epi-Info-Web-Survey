@@ -1229,42 +1229,7 @@ namespace Epi.Web.MVC.Controllers
         public JsonResult GetCodesValue(string SourceTableName= "", string SelectedValue="",string SurveyId="", string  ColumnName ="" , string FieldRelateCondition = "",bool IsSelect =false) 
         {
             SurveyId = Session["RootFormId"].ToString();
-            string CacheIsOn = ConfigurationManager.AppSettings["CACHE_IS_ON"]; ;
-            string IsCacheSlidingExpiration = ConfigurationManager.AppSettings["CACHE_SLIDING_EXPIRATION"].ToString();
-            int CacheDuration = 0;
-            int.TryParse(ConfigurationManager.AppSettings["CACHE_DURATION"].ToString(), out CacheDuration);
-
-            var TableCode = Regex.Replace(SourceTableName.ToString(), @"[^0-9a-zA-Z]+", "");
-            TableCode = Regex.Replace(TableCode, @"\s+", "");
-            var CacheId = SurveyId + "_SourceTables";
-            SourceTablesResponse CacheObj = (SourceTablesResponse)HttpRuntime.Cache.Get(CacheId);
-           
-           
-
-            if (CacheIsOn.ToUpper() == "TRUE")
-            {
-                if (CacheObj == null)
-                {
-                    var SourceTables = _isurveyFacade.GetSourceTables(Session["RootFormId"].ToString());
-                    CacheObj = (SourceTablesResponse)SourceTables;
-                    if (IsCacheSlidingExpiration.ToUpper() == "TRUE")
-                    {
-
-                        HttpRuntime.Cache.Insert(CacheId, SourceTables, null, Cache.NoAbsoluteExpiration, TimeSpan.FromMinutes(CacheDuration));
-                    }
-                    else
-                    {
-                        HttpRuntime.Cache.Insert(CacheId, SourceTables, null, DateTime.Now.AddMinutes(CacheDuration), Cache.NoSlidingExpiration);
-
-                    }
-                }
-               
-            }
-            else {
-                var SourceTables = _isurveyFacade.GetSourceTables(Session["RootFormId"].ToString());
-                CacheObj = (SourceTablesResponse)SourceTables;
-            
-            }
+            SourceTablesResponse CacheObj = GetSourceTablesCached(SurveyId);
             
             try
             {
@@ -1341,6 +1306,114 @@ namespace Epi.Web.MVC.Controllers
         
         }
 
+        [HttpGet]
+        public ActionResult GetAutoCompleteList(string SourceTableName = "", string SelectedValue = "", string SurveyId = "")
+        {
+            if (string.IsNullOrWhiteSpace(SourceTableName))
+            {
+                return new HttpStatusCodeResult(400, "SourceTableName is required.");
+            }
+
+            var surveyId = Session["RootFormId"] as string;
+            if (string.IsNullOrWhiteSpace(surveyId))
+            {
+                return new HttpStatusCodeResult(400, "The survey session is unavailable.");
+            }
+
+            var sourceTables = GetSourceTablesCached(surveyId);
+            if (sourceTables == null || sourceTables.List == null)
+            {
+                return new HttpStatusCodeResult(502, "The survey source tables are unavailable.");
+            }
+
+            var matchingTables = sourceTables.List
+                .Where(table => table != null && !string.IsNullOrEmpty(table.TableName))
+                .Where(table => string.Equals(table.TableName, SourceTableName, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            if (matchingTables.Count == 0)
+            {
+                matchingTables = sourceTables.List
+                    .Where(table => table != null && !string.IsNullOrEmpty(table.TableName))
+                    .Where(table => table.TableName.IndexOf(SourceTableName, StringComparison.OrdinalIgnoreCase) >= 0)
+                    .ToList();
+            }
+
+            if (matchingTables.Count == 0)
+            {
+                return new HttpStatusCodeResult(404, "The requested source table was not found.");
+            }
+            if (matchingTables.Count > 1)
+            {
+                return new HttpStatusCodeResult(409, "The requested source table name is ambiguous.");
+            }
+
+            var sourceTable = XDocument.Parse(matchingTables[0].TableXml);
+            var searchText = SelectedValue ?? string.Empty;
+            var suggestions = sourceTable.Descendants("Item")
+                .Select(item => item.Attributes().FirstOrDefault(attribute =>
+                    string.Equals(attribute.Name.LocalName, SourceTableName, StringComparison.OrdinalIgnoreCase)))
+                .Where(attribute => attribute != null)
+                .Select(attribute => attribute.Value)
+                .Where(value => value.IndexOf(searchText, StringComparison.OrdinalIgnoreCase) >= 0)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .Take(10)
+                .ToArray();
+
+            return Json(suggestions, JsonRequestBehavior.AllowGet);
+        }
+
+        private SourceTablesResponse GetSourceTablesCached(string surveyId)
+        {
+            bool cacheIsOn = string.Equals(
+                ConfigurationManager.AppSettings["CACHE_IS_ON"],
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+            string cacheId = surveyId + "_SourceTables";
+
+            if (cacheIsOn)
+            {
+                var cachedSourceTables = HttpRuntime.Cache.Get(cacheId) as SourceTablesResponse;
+                if (cachedSourceTables != null)
+                {
+                    return cachedSourceTables;
+                }
+            }
+
+            var sourceTables = _isurveyFacade.GetSourceTables(surveyId);
+            if (!cacheIsOn || sourceTables == null)
+            {
+                return sourceTables;
+            }
+
+            int cacheDuration;
+            int.TryParse(ConfigurationManager.AppSettings["CACHE_DURATION"], out cacheDuration);
+            bool slidingExpiration = string.Equals(
+                ConfigurationManager.AppSettings["CACHE_SLIDING_EXPIRATION"],
+                "true",
+                StringComparison.OrdinalIgnoreCase);
+
+            if (slidingExpiration)
+            {
+                HttpRuntime.Cache.Insert(
+                    cacheId,
+                    sourceTables,
+                    null,
+                    Cache.NoAbsoluteExpiration,
+                    TimeSpan.FromMinutes(cacheDuration));
+            }
+            else
+            {
+                HttpRuntime.Cache.Insert(
+                    cacheId,
+                    sourceTables,
+                    null,
+                    DateTime.Now.AddMinutes(cacheDuration),
+                    Cache.NoSlidingExpiration);
+            }
+
+            return sourceTables;
+        }
 
         private List<FormsHierarchyDTO> GetFormsHierarchy()
         {

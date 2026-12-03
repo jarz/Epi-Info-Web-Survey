@@ -75,6 +75,7 @@
     <Compile Include="Controllers\FinalController_Tests\When_Submit_Survey.cs" />
     <Compile Include="Controllers\HomeController_Tests\When_Arrive_At_Application.cs" />
     <Compile Include="Controllers\HomeController_Tests\When_Click_Begin_Survey_Button.cs" />
+    <Compile Include="Controllers\SurveyController_Tests\When_Getting_Autocomplete_Values.cs" />
     <Compile Include="Controllers\SurveyController_Tests\When_Survey_Cannot_Be_Entered.cs" />
     <Compile Include="Controllers\ViewSwitcherController_Tests\When_Switching_View.cs" />
     <Compile Include="Fakes\FakeHttpContext.cs" />

@@ -16,8 +16,10 @@ namespace Epi.Web.MVC.Test.Fakes
     {
         public SurveyInfoModel SurveyInfo { get; set; }
         public SurveyAnswerDTO SurveyAnswer { get; set; }
+        public SourceTablesResponse SourceTables { get; set; }
         public List<string> RequestedSurveyIds { get; } = new List<string>();
         public List<string> RequestedResponseIds { get; } = new List<string>();
+        public List<string> RequestedSourceTableSurveyIds { get; } = new List<string>();
 
         public SurveyInfoModel GetSurveyInfoModel(string surveyId)
         {
@@ -61,7 +63,15 @@ namespace Epi.Web.MVC.Test.Fakes
         public bool ValidateOrganization(OrganizationRequest Request) { throw NotUsed(nameof(ValidateOrganization)); }
         public SurveyInfoResponse GetAllSurveysByOrgKey(string OrgKey) { throw NotUsed(nameof(GetAllSurveysByOrgKey)); }
         public OrganizationAccountResponse GetUserOrgId(OrganizationAccountRequest Request) { throw NotUsed(nameof(GetUserOrgId)); }
-        public SourceTablesResponse GetSourceTables(string surveyId) { throw NotUsed(nameof(GetSourceTables)); }
+        public SourceTablesResponse GetSourceTables(string surveyId)
+        {
+            RequestedSourceTableSurveyIds.Add(surveyId);
+            if (SourceTables == null)
+            {
+                throw new InvalidOperationException("No source tables configured for the fake facade.");
+            }
+            return SourceTables;
+        }
         public SurveyInfoResponse GetChildFormInfo(SurveyInfoRequest SurveyInfoRequest) { throw NotUsed(nameof(GetChildFormInfo)); }
         public FormsHierarchyResponse GetFormsHierarchy(FormsHierarchyRequest FormsHierarchyRequest) { throw NotUsed(nameof(GetFormsHierarchy)); }
         public SurveyAnswerResponse GetSurveyAnswerHierarchy(SurveyAnswerRequest pRequest) { throw NotUsed(nameof(GetSurveyAnswerHierarchy)); }
