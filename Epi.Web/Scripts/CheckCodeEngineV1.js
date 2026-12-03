@@ -2382,7 +2382,7 @@ function FormatTime_Mobile(currentTime) {
 
 }
 function OpenVideoDialog() {
-    $("#VideoDialog").dialog("open");
+    $("#VideoDialog").uiDialog("open");
 }
 
 
@@ -2397,8 +2397,8 @@ function CCE_ContextOpenSimpleDialogBox(Title, Prompt, id) {
         $('#SimpleDialogBoxButton').text('OK');
         setTimeout(function () {
 
-            $("#SimpleDialogBox").dialog('option', 'title', Title.toString());
-            $("#SimpleDialogBox").dialog("open");
+            $("#SimpleDialogBox").uiDialog('option', 'title', Title.toString());
+            $("#SimpleDialogBox").uiDialog("open");
         }, 100);
     } else {
 
@@ -2408,7 +2408,7 @@ function CCE_ContextOpenSimpleDialogBox(Title, Prompt, id) {
 }
 
 function CCE_CloseSimpleDialogBox() {
-    $('#SimpleDialogBox').dialog("close");
+    $('#SimpleDialogBox').uiDialog("close");
 }
 
 /////////////////  Dialogbox ///////////////////////////////////
@@ -2420,7 +2420,7 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
     $('#DialogBoxInput').datepicker("hide");
 
     setTimeout(function () {
-        $("#DialogBox").dialog("open");
+        $("#DialogBox").uiDialog("open");
     }, 100);
     $('#ui-timepicker-div').hide();
 
@@ -2453,13 +2453,13 @@ function CCE_DialogBoxOkButton_Click() {
     var value = $('#DialogBoxInput').val();
     $(FieldName).val(value.toString());
     $('#DialogBoxInput').val('');
-    $('#DialogBox').dialog("close");
+    $('#DialogBox').uiDialog("close");
     $('#DialogBoxInput').datepicker("hide");
     $('#ui-timepicker-div').hide();
 }
 
 function CCE_CloseDialogBox() {
-    $('#DialogBox').dialog("close");
+    $('#DialogBox').uiDialog("close");
 }
 
 function CCE_GetDateTimePicker() {
@@ -2554,7 +2554,7 @@ function CCE_YesNoClick(Val) {
     else {
         $(FieldName).val('False');
     }
-    $('#DialogBox').dialog("close");
+    $('#DialogBox').uiDialog("close");
 
 }
 

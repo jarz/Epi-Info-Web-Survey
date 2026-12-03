@@ -346,7 +346,7 @@
 
         ////
 
-        $("#dialog").dialog({
+        $("#dialog").uiDialog({
             autoOpen: false,
             show: "blind",
             hide: "blind",
@@ -355,7 +355,7 @@
             modal: true
         });
 
-        $("#VideoDialog").dialog({
+        $("#VideoDialog").uiDialog({
             autoOpen: false,
             show: "blind",
             hide: "blind",
@@ -364,7 +364,7 @@
             width: 500,
             modal: true
         });
-        $("#RelateNavigation").dialog({
+        $("#RelateNavigation").uiDialog({
             autoOpen: false,
             show: "blind",
             hide: "blind",
@@ -444,7 +444,7 @@
                     //Call notify function to send notification
                     NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
                     //close the modal popup after processing
-                    $("#dialog").dialog("close");
+                    $("#dialog").uiDialog("close");
                 }
                 else {
                     alert("The email address did not match.");
@@ -462,7 +462,7 @@
 
         /*Open the modal popup on link click*/
         $('#copy').click(function () {
-            $("#dialog").dialog("open");
+            $("#dialog").uiDialog("open");
             // $('#url').val(GetRedirectionUrl());
             $('#url').val('@Model.Form.RedirectURL');
 
@@ -547,7 +547,7 @@
                 //Call notify function to send notification
                 NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
                 //close the modal popup after processing
-                $("#dialog").dialog("close");
+                $("#dialog").uiDialog("close");
             }
             else {
                 alert("The email address did not match.");
@@ -671,7 +671,7 @@
     function CloseDialog() {
 
 
-        $(this).dialog("close");
+        $(this).uiDialog("close");
 
     }
     /*Exit the survey */
