@@ -174,6 +174,12 @@ namespace Epi.Web.MVC
                    new { controller = "Survey", action = "GetCodesValue" }
                ); 
             routes.MapRoute
+               (
+                   null, // Route name
+                   "Survey/GetAutoCompleteList", // URL with parameters
+                   new { controller = "Survey", action = "GetAutoCompleteList" }
+               );
+            routes.MapRoute
      (
        null,                                              // Route name
        "Survey/UpdateResponseXml/{id}",                           // URL with parameters

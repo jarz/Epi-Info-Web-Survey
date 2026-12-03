@@ -11,8 +11,10 @@ namespace Epi.Web.Common.Message
     {
         public SourceTablesRequest() { }
        
+        [DataMember]
         public string SurveyId { get; set; }
 
+        [DataMember]
         public List<SourceTableDTO> List { get; set; }
     }
 }

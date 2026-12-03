@@ -1,5 +1,9 @@
 using System;
 using System.Data;
+using System.IO;
+using System.Runtime.Serialization;
+using Epi.Web.Common.DTO;
+using Epi.Web.Common.Message;
 using Epi.Web.EF;
 using NUnit.Framework;
 
@@ -30,6 +34,33 @@ namespace Epi.Web.MVC.Test.Mapping
 
             Assert.That(result, Has.Count.EqualTo(1));
             Assert.That(result[0].AllowUpdate, Is.True);
+        }
+
+        [Test]
+        public void Then_Source_Tables_Survive_The_Wcf_Data_Contract()
+        {
+            var request = RoundTrip(new SourceTablesRequest { SurveyId = "synthetic-survey" });
+            var response = new SourceTablesResponse();
+            response.List.Add(new SourceTableDTO { TableName = "SyntheticAutocomplete", TableXml = "<SourceTable />", AllowUpdate = true });
+
+            var result = RoundTrip(response);
+
+            Assert.That(request.SurveyId, Is.EqualTo("synthetic-survey"));
+            Assert.That(result.List, Has.Count.EqualTo(1));
+            Assert.That(result.List[0].TableName, Is.EqualTo("SyntheticAutocomplete"));
+            Assert.That(result.List[0].TableXml, Is.EqualTo("<SourceTable />"));
+            Assert.That(result.List[0].AllowUpdate, Is.True);
+        }
+
+        private static T RoundTrip<T>(T value)
+        {
+            var serializer = new DataContractSerializer(typeof(T));
+            using (var stream = new MemoryStream())
+            {
+                serializer.WriteObject(stream, value);
+                stream.Position = 0;
+                return (T)serializer.ReadObject(stream);
+            }
         }
 
         private static DataTable CreateSourceTableData(bool includeAllowUpdate)

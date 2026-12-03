@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
+using System.Web.Routing;
 using System.Xml.Linq;
 using Epi.Web.Common.DTO;
 using Epi.Web.Common.Message;
@@ -81,6 +82,24 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyController_Tests
 
             Assert.That(result, Is.Not.Null);
             Assert.That(result.StatusCode, Is.EqualTo(404));
+        }
+
+        [Test]
+        public void Then_The_Views_Action_Url_Routes_To_The_Endpoint_From_A_Survey_Page()
+        {
+            const string app = "/synthetic-app";
+            var routes = new RouteCollection();
+            RouteConfig.RegisterRoutes(routes);
+            var pageContext = new FakeHttpContext("http://localhost" + app + "/Survey/response-id/1", ControllerTestContext.DesktopUserAgent, false, app);
+            var url = new UrlHelper(new RequestContext(pageContext, routes.GetRouteData(pageContext)), routes);
+
+            string actionUrl = url.Action("GetAutoCompleteList", "Survey");
+
+            Assert.That(actionUrl, Is.EqualTo(app + "/Survey/GetAutoCompleteList"));
+            var endpointContext = new FakeHttpContext("http://localhost" + actionUrl, ControllerTestContext.DesktopUserAgent, false, app);
+            var endpointRoute = routes.GetRouteData(endpointContext);
+            Assert.That(endpointRoute.Values["controller"], Is.EqualTo("Survey"));
+            Assert.That(endpointRoute.Values["action"], Is.EqualTo("GetAutoCompleteList"));
         }
 
         private static SourceTablesResponse SourceTables(string tableName, params string[] values)

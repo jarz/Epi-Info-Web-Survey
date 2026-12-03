@@ -16,6 +16,7 @@ namespace Epi.Web.Common.Message
          }
 
           
+         [DataMember]
          public List<SourceTableDTO> List{get;set;}
     }
 }
