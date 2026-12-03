@@ -2001,7 +2001,7 @@ function CCE_ContextOpenMobileSimpleDialogBox(Title, Prompt, id) {
 
 function CCE_CloseMobileSimpleDialogBox(id) {
 
-    $(id).simpledialog2('close');
+    $('#' + id).simpledialog2('close');
 
 }
 

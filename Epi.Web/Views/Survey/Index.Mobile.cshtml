@@ -988,6 +988,7 @@ function successFunc(data, status) {
      }
     @Html.AntiForgeryToken()
 
+    <input type="hidden" name="ResponseId" value="@Model.Form.ResponseId" />
 
     @Html.Raw(Model.Form.RenderHtml(true))
 
