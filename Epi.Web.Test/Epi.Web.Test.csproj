@@ -44,6 +44,7 @@
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
     <Reference Include="System.ServiceModel" />
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.3.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
@@ -82,6 +83,7 @@
     <Compile Include="Fakes\FakeSurveyFacade.cs" />
     <Compile Include="Fakes\SurveyFixtures.cs" />
     <Compile Include="Json\SurveyResponseJsonTests.cs" />
+    <Compile Include="Mapping\When_Mapping_Source_Tables.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Security\AdminKeyTests.cs" />
     <Compile Include="Security\DataServiceAuthenticationTests.cs" />
@@ -104,6 +106,10 @@
     <ProjectReference Include="..\Epi.Web.Common\Epi.Web.Common.csproj">
       <Project>{6E2F059B-C1CD-401F-8A63-DC2933CFB0D8}</Project>
       <Name>Epi.Web.Common</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\Epi.Web.EF\Epi.Web.EF.csproj">
+      <Project>{05A484AB-A555-4200-936B-BEC573285BCC}</Project>
+      <Name>Epi.Web.EF</Name>
     </ProjectReference>
     <ProjectReference Include="..\Epi.Web.KeyRotation\Epi.Web.KeyRotation.csproj">
       <Project>{EB379CCC-CF52-4CB9-9EB0-F385D37D4D1B}</Project>

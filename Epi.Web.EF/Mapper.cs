@@ -468,10 +468,11 @@ namespace Epi.Web.EF
             for (int i = 0; i < dataTable.Rows.Count; i++)
             {
                  SourceTableBO SourceTableBO = new SourceTableBO();
-                 SourceTableBO.TableName = dataTable.Rows[i][0].ToString();
-                 SourceTableBO.TableXml = dataTable.Rows[i][2].ToString();
-                if (!string.IsNullOrEmpty(dataTable.Rows[i][3].ToString())) {
-                    SourceTableBO.AllowUpdate = bool.Parse(dataTable.Rows[i][3].ToString());
+                 SourceTableBO.TableName = dataTable.Rows[i]["SourceTableName"].ToString();
+                 SourceTableBO.TableXml = dataTable.Rows[i]["SourceTableXml"].ToString();
+                if (dataTable.Columns.Contains("AllowUpdate") &&
+                    !string.IsNullOrEmpty(dataTable.Rows[i]["AllowUpdate"].ToString())) {
+                    SourceTableBO.AllowUpdate = bool.Parse(dataTable.Rows[i]["AllowUpdate"].ToString());
                 }
                 
                 List.Add(SourceTableBO);
