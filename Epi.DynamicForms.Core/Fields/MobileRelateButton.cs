@@ -33,8 +33,6 @@ namespace MvcDynamicForms.Fields
             //StyleValues.Append(GetControlStyle(_fontstyle.ToString(), _Prompttop.ToString(), _Promptleft.ToString(), null, Height.ToString(), _IsHidden));
             //commandButtonTag.Attributes.Add("style", StyleValues.ToString());
 
-           commandButtonTag.Attributes.Add("onclick", "NavigateToChild(" + RelatedViewId + "); ");
-       
             string IsHiddenStyle = "";
             string IsHighlightedStyle = "";
 
@@ -69,7 +67,11 @@ namespace MvcDynamicForms.Fields
             EnterRule FunctionObjectClick = (EnterRule)_form.FormCheckCodeObj.GetCommand("level=field&event=click&identifier=" + _key);
             if (FunctionObjectClick != null && !FunctionObjectClick.IsNull())
                 {
-                commandButtonTag.Attributes.Add("onclick", "return " + _key + "_click(); ");
+                commandButtonTag.Attributes.Add("onclick", _key + "_click(); NavigateToChild(" + RelatedViewId + ");");
+                }
+            else
+                {
+                commandButtonTag.Attributes.Add("onclick", "NavigateToChild(" + RelatedViewId + ");");
                 }
 
             //   html.Append(commandButtonTag.ToString(TagRenderMode.SelfClosing));
