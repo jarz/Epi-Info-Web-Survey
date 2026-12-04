@@ -161,6 +161,7 @@
             }
         },
         destroy: function () {
+            clearTimeout(this.screenTimer);
             $(this.pickPage).remove();
             $.Widget.prototype.destroy.call(this);
         },
@@ -2281,7 +2282,8 @@
                     if (o.useModal === true) { // If model, fade the background screen
                         self.screen.fadeIn('slow');
                     } else { // Else just unhide it since it's transparent (with a delay to prevent insta-close)
-                        setTimeout(function () { self.screen.removeClass('ui-datebox-hidden'); }, 500);
+                        clearTimeout(self.screenTimer);
+                        self.screenTimer = setTimeout(function () { self.screen.removeClass('ui-datebox-hidden'); }, 500);
                     }
                 }
 
@@ -2309,6 +2311,7 @@
 			o = this.options,
 			callback;
 
+            clearTimeout(self.screenTimer);
             if (o.useInlineBlind) {
                 self.pickerContent.slideUp();
                 return false; // No More!
