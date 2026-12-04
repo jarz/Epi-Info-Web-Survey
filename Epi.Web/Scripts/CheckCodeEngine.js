@@ -2416,6 +2416,11 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
     }, 100);
     $('#ui-timepicker-div').hide();
 
+    var dialogType = CCE_GetDialogType(MaskOpt);
+    var timeInput = $('#DialogBoxTimeInput');
+    var useNativeTime = dialogType === "Time" && timeInput.length > 0;
+    timeInput.val('').toggle(useNativeTime);
+
     if (CCE_GetMaskedPattern(MaskOpt.toLocaleString()).toString() != "") {
         $('#DialogBoxInput').mask(CCE_GetMaskedPattern(MaskOpt.toLocaleString()).toString());
     }
@@ -2430,12 +2435,12 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
     else {
         $('#DialogBoxOkButton').show();
         $('#DialogBoxCancelButton').show();
-        $('#DialogBoxInput').show();
+        $('#DialogBoxInput').toggle(!useNativeTime);
         $('#YesButton').hide();
         $('#NoButton').hide();
     }
     $('#DialogBoxHiddenField').val(Identifier);
-    $('#DialogBoxType').val(CCE_GetDialogType(MaskOpt));
+    $('#DialogBoxType').val(dialogType);
     $('#DialogBoxInput').datepicker("hide");
     $('#ui-timepicker-div').hide();
 
@@ -2444,6 +2449,12 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
 function CCE_DialogBoxOkButton_Click() {
     var FieldName = '#mvcdynamicfield_' + $('#DialogBoxHiddenField').val().toString();
     var value = $('#DialogBoxInput').val();
+    var timeInput = $('#DialogBoxTimeInput');
+    if ($('#DialogBoxType').val() === "Time" && timeInput.length) {
+        value = timeInput.val();
+        // Native inputs can omit zero seconds; the survey time format includes them.
+        if (value.length === 5) value += ':00';
+    }
     $(FieldName).val(value.toString());
     $('#DialogBoxInput').val('');
     $('#DialogBox').dialog("close");
