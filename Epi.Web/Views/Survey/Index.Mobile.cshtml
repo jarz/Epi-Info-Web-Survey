@@ -373,6 +373,15 @@
             width: 'auto',
             modal: true
         });
+        $("#DialogBox").uiDialog({
+            autoOpen: false,
+            show: "blind",
+            hide: "blind",
+            resizable: false,
+            height: 135,
+            width: 300,
+            modal: true
+        });
         var responseUrl = GetRedirectionUrl();
         // $('#url').val(responseUrl);
         $('#url').val('@Model.Form.RedirectURL');
@@ -1070,3 +1079,20 @@ function successFunc(data, status) {
                 <p style="font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;"><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>
     </div>
 *@
+
+<div id="DialogBox" title="Error">
+    <p><label id="DialogBoxPrempt">Prompt</label></p>
+    <p>
+        <input id="DialogBoxInput" type="text" onclick="CCE_GetDateTimePicker();" style="width: 240px;" />
+    </p>
+    <p style="text-align:left;">
+        <button id="YesButton" type="button" class="login" style="width:50px;" onclick="CCE_YesNoClick('Yes');">Yes</button>&nbsp;
+        <button id="NoButton" type="button" class="login" style="width:50px;" onclick="CCE_YesNoClick('No');">No</button>
+    </p>
+    <p style="text-align:right;">
+        <button id="DialogBoxOkButton" type="button" class="login" style="width:50px;" onclick="CCE_DialogBoxOkButton_Click();">OK</button>&nbsp;
+        <button id="DialogBoxCancelButton" type="button" class="login" style="width:70px;" onclick="CCE_CloseDialogBox();">Cancel</button>
+    </p>
+    <input type="hidden" id="DialogBoxHiddenField" name="HiddenFieldsList" value=" " />
+    <input type="hidden" id="DialogBoxType" name="DialogBoxType" value=" " />
+</div>

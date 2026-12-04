@@ -2430,6 +2430,7 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
     else {
         $('#DialogBoxOkButton').show();
         $('#DialogBoxCancelButton').show();
+        $('#DialogBoxInput').show();
         $('#YesButton').hide();
         $('#NoButton').hide();
     }
@@ -2461,6 +2462,7 @@ function CCE_GetDateTimePicker() {
 
     if ($('#DialogBoxType').val() == "Date") {
         $('#DialogBoxInput').datepicker({ changeMonth: true, changeYear: true });
+        $('#DialogBoxInput').datepicker('show');
     }
 }
 
