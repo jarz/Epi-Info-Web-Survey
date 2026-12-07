@@ -17,6 +17,58 @@ Access to a MS SQL Server database with write permissions.
 
 The production projects target .NET Framework 4.8. Install Visual Studio 2022 (or Build Tools) with the .NET desktop and web build workloads, WCF tooling, and the 4.8 targeting pack, then restore NuGet packages before compiling.
 
+Restore packages explicitly before building; the obsolete checked-in NuGet executable and in-build restore targets are no longer used. [NuGet.Config](NuGet.Config) declares the public feed and puts `packages.config` restores in the ignored repository `packages` directory. PackageReference uses the global NuGet cache or `NUGET_PACKAGES` when set. `Epi.Web.Common`, `Epi.Web.BLL`, DynamicForms, `Epi.Web.EF`, and the WCF host use centrally versioned PackageReference with lock files, enforced when `CI=true`; the classic MVC host retains `packages.config` during the incremental migration.
+
+The [test project](Epi.Web.Test/Epi.Web.Test.csproj) also uses locked PackageReference. On .NET Framework 4.8 NuGet selects the framework-provided ValueTuple implementation rather than copying the legacy package DLL into the test output.
+
+Generated `bin` and `obj` files are not tracked. The MVC host restores Unity
+2.1.505.0 and Unity.Mvc3 1.1, matching the DLLs in the earlier published site.
+The plugin and parser references use the existing binaries in
+`Epi.Web.CheckCodeEngine`, not copies in the website's `bin` directory. These
+are still checked-in binary dependencies, not source or NuGet replacements.
+
+Before building, use Node 22.23.5 and npm 10.9.9 from the repository root:
+
+```powershell
+npm ci --ignore-scripts
+npm run assets:restore
+npm run assets:test
+```
+
+Locked npm packages supply Bootstrap 4.6.2 and C3 0.7.15 CSS and JavaScript,
+and D3 5.8.2 JavaScript, at their existing website paths with licenses. The
+report layout also loads jQuery 1.12.4 and jQuery UI 1.13.3 from locked local
+assets rather than a CDN, with their licenses. The report WordCloud script and
+license are restored from locked `wordcloud` 1.1.1. Asset restoration preserves
+the site's seven customized defaults and rejects unexpected upstream source
+layouts; the web build checks the generated script's SHA-256. Survey Manager's
+SheetJS 0.20.3 script and Apache-2.0 license are restored from the locked
+SheetJS package; the script retains its previous integrity hash, checked by
+the browser, and the web build checks its SHA-256. These generated files and
+`node_modules` are not tracked. The UI upgrade incorporates the security fixes
+in the [1.13 upgrade guide](https://jqueryui.com/upgrade-guide/1.13/), but
+changes some datepicker and position input handling; existing stored report
+gadgets have not all been tested. jQuery 1.12.4 remains unchanged and has known
+advisories; npm reports a moderate jQuery advisory. The UI 1.14 line removes IE
+support and disables legacy widget compatibility by default, so it is deferred.
+Asset restoration removes an unmodified old 1.12.1 report script; if that file
+was modified, restoration stops so it can be reviewed. Bootstrap 4.6.2 is
+unsupported; the upgrade removes npm's previous Bootstrap 4.2.1 advisory, but
+has not been validated against every report gadget or production deployment.
+The web build checks the Bootstrap CSS and JavaScript hashes so stale or
+modified copies fail the build. During asset restoration,
+two affected D3 color-parser expressions in the generated D3 5.8.2 browser
+bundle receive the upstream
+[ReDoS fix](https://github.com/d3/d3-color/pull/100); restoration fails closed
+if the expected expressions change. The web build checks the patched bundle's
+SHA-256, so a stale or modified asset is rejected. npm audit still reports the vulnerable
+transitive `d3-color` package in `node_modules`; that package file is not
+published, while the D3 browser distribution is patched. This is not a D3
+upgrade. Asset restoration rejects missing or stale npm package versions; run
+`npm ci` before restoring assets.
+NuGet restore also reports moderate advisories for the legacy
+`jQuery.UI.Combined` 1.8.12 package.
+
 When using the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md). Its build runner uses full-framework MSBuild and keeps compiled outputs separate from checked-in binaries. Compilation does not validate deployment or database connectivity.
 
 The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.

@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "dependencies": {
+    ".NETFramework,Version=v4.8": {
+      "CommonServiceLocator": {
+        "type": "Direct",
+        "requested": "[1.0.0, )",
+        "resolved": "1.0.0",
+        "contentHash": "RJjv0yxm+Fk/ak/CVMTGr0ng7g/nudkVYos4eQrIDpth3BdE1j7J2ddRm8FXtOoIZbgDqTU6hKq5zoackwL3HQ=="
+      },
+      "EPPlus": {
+        "type": "Direct",
+        "requested": "[4.0.5, )",
+        "resolved": "4.0.5",
+        "contentHash": "KwB4UO2t/VU4EL2sZklhnMAT4VihqzrhsAwIuuzYYki3iqIoYjJ1ZRDcwFwWHQ4U4S6ZJhq9PIO95c4jtaqMHA=="
+      },
+      "Unity": {
+        "type": "Direct",
+        "requested": "[2.1.505, )",
+        "resolved": "2.1.505",
+        "contentHash": "nln8FUuLPocfHTGiXsCDSFCr/K5yCTIkrQdhWy9DPfGQea++hU5Ko84mpuTL6BzhT/SfIhhBrGMhlxzN59bY/A==",
+        "dependencies": {
+          "CommonServiceLocator": "1.0.0"
+        }
+      },
+      "epi.web.common": {
+        "type": "Project",
+        "dependencies": {
+          "EPPlus": "[4.0.5, )",
+          "Newtonsoft.Json": "[13.0.4, )"
+        }
+      },
+      "epi.web.ef": {
+        "type": "Project",
+        "dependencies": {
+          "EntityFramework": "[6.5.2, )",
+          "Epi.Web.Common": "[1.0.0, )",
+          "Epi.Web.Interfaces": "[1.0.0, )"
+        }
+      },
+      "epi.web.interfaces": {
+        "type": "Project",
+        "dependencies": {
+          "Epi.Web.Common": "[1.0.0, )"
+        }
+      },
+      "EntityFramework": {
+        "type": "CentralTransitive",
+        "requested": "[6.5.2, )",
+        "resolved": "6.5.2",
+        "contentHash": "8iOcnaKcgkWh35s8EhknnENNwwqvrBJ7jeNbQITbGo1mIeIOhGPfVdNOXZ3Y496T6e6wfXvz0WeXlgMdcgVYSA=="
+      },
+      "Newtonsoft.Json": {
+        "type": "CentralTransitive",
+        "requested": "[13.0.4, )",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      }
+    },
+    ".NETFramework,Version=v4.8/win": {},
+    ".NETFramework,Version=v4.8/win-arm64": {},
+    ".NETFramework,Version=v4.8/win-x64": {},
+    ".NETFramework,Version=v4.8/win-x86": {}
+  }
+}

@@ -223,11 +223,11 @@ namespace Epi.Web.MVC.Test.Views
                 }
             },
             {
-                // The local jQuery/jQuery UI stack in this layout is entirely inside a Razor comment.
+                // The older local jQuery/jQuery UI stack remains inside a Razor comment.
                 ReportLayout, new[]
                 {
-                    "script https://code.jquery.com/jquery-1.12.4.js",
-                    "script https://code.jquery.com/ui/1.12.1/jquery-ui.js",
+                    "script ~/Scripts/jquery-report-1.12.4.js",
+                    "script ~/Scripts/jquery-ui-report-1.13.3.js",
                     "style  ~/Content/css/bootstrap.min.css",
                     "script ~/Scripts/jquery.tools.min.js",
                     "script ~/Scripts/bootstrapV4.min.js",
@@ -397,9 +397,6 @@ namespace Epi.Web.MVC.Test.Views
             {
                 "https://www.google.com/recaptcha/api.js",
                 "https://fonts.googleapis.com/css?family=Material+Icons|Material+Icons+Outlined|Material+Icons+Two+Tone|Material+Icons+Round|Material+Icons+Sharp",
-                "https://code.jquery.com/jquery-1.12.4.js",
-                "https://code.jquery.com/ui/1.12.1/jquery-ui.js",
-                "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
             }));
 
             var externalMedia = MediaAssetsInAllViews().Where(asset => asset.Kind == MediaAssetKind.External).Select(asset => asset.ToString());
@@ -413,7 +410,7 @@ namespace Epi.Web.MVC.Test.Views
 
             Assert.That(integrity, Is.EqualTo(new[]
             {
-                "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
+                "~/Scripts/xlsx-0.20.3.full.min.js",
             }));
             Assert.That(
                 WebProject.Read("~/Views/SurveyManager/Index.cshtml"),
@@ -423,7 +420,7 @@ namespace Epi.Web.MVC.Test.Views
         [TestCase(DesktopLayout, new[] { "1.7.1" })]
         [TestCase(MobileLayout, new[] { "1.7.1" })]
         [TestCase(SurveyManagerLayout, new[] { "1.7.1" })]
-        [TestCase(ReportLayout, new string[0])]
+        [TestCase(ReportLayout, new[] { "1.12.4" })]
         public void Then_Local_jQuery_Core_Versions_Match_The_Loaded_File_Headers(string layout, string[] expectedVersions)
         {
             var versions = AssetsOf(layout)

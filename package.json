@@ -1,0 +1,25 @@
+{
+  "name": "epi-info-web-survey-assets",
+  "private": true,
+  "version": "1.0.0",
+  "engines": {
+    "node": "22.23.5",
+    "npm": "10.9.9"
+  },
+  "volta": {
+    "node": "22.23.5"
+  },
+  "scripts": {
+    "assets:restore": "node scripts/restore-assets.cjs",
+    "assets:test": "node --test scripts/restore-assets.test.cjs"
+  },
+  "dependencies": {
+    "bootstrap": "4.6.2",
+    "c3": "0.7.15",
+    "d3": "5.8.2",
+    "jquery": "1.12.4",
+    "jquery-ui-dist": "1.13.3",
+    "wordcloud": "1.1.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

@@ -27,7 +27,6 @@
     <IISExpressUseClassicPipelineMode>false</IISExpressUseClassicPipelineMode>
     <UseGlobalApplicationHostFile />
     <SolutionDir Condition="$(SolutionDir) == '' Or $(SolutionDir) == '*Undefined*'">..\</SolutionDir>
-    <RestorePackages>true</RestorePackages>
     <TargetFrameworkProfile />
     <Use64BitIISExpress />
   </PropertyGroup>
@@ -53,9 +52,13 @@
     <Prefer32Bit>false</Prefer32Bit>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The provider is loaded from Web.config and must be included in published output. -->
+    <Reference Include="EntityFramework.SqlServer">
+      <HintPath>..\packages\EntityFramework.6.5.2\lib\net45\EntityFramework.SqlServer.dll</HintPath>
+    </Reference>
     <Reference Include="EpiInfo.Plugin, Version=7.0.9.8, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
-      <HintPath>bin\EpiInfo.Plugin.dll</HintPath>
+      <HintPath>..\Epi.Web.CheckCodeEngine\EpiInfo.Plugin.dll</HintPath>
     </Reference>
     <Reference Include="EPPlus">
       <HintPath>..\packages\EPPlus.4.0.5\lib\net20\EPPlus.dll</HintPath>
@@ -83,10 +86,10 @@
       <HintPath>..\packages\CommonServiceLocator.1.0\lib\NET35\Microsoft.Practices.ServiceLocation.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Practices.Unity, Version=2.1.505.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Unity.2.1.505.2\lib\NET35\Microsoft.Practices.Unity.dll</HintPath>
+      <HintPath>..\packages\Unity.2.1.505.0\lib\NET35\Microsoft.Practices.Unity.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.Practices.Unity.Configuration, Version=2.1.505.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
-      <HintPath>..\packages\Unity.2.1.505.2\lib\NET35\Microsoft.Practices.Unity.Configuration.dll</HintPath>
+      <HintPath>..\packages\Unity.2.1.505.0\lib\NET35\Microsoft.Practices.Unity.Configuration.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.WindowsAzure.Configuration">
       <HintPath>..\packages\Microsoft.WindowsAzure.ConfigurationManager.2.0.3\lib\net40\Microsoft.WindowsAzure.Configuration.dll</HintPath>
@@ -271,15 +274,6 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="App_Data\XMLDocument.xml" />
-    <Content Include="bin\ImranB.ModelBindingFix.dll" />
-    <Content Include="bin\Microsoft.Practices.ServiceLocation.dll" />
-    <Content Include="bin\Microsoft.Practices.Unity.Configuration.dll" />
-    <Content Include="bin\Microsoft.Practices.Unity.dll" />
-    <Content Include="bin\Microsoft.Web.Infrastructure.dll" />
-    <Content Include="bin\System.Web.Optimization.dll" />
-    <Content Include="bin\System.Web.Providers.dll" />
-    <Content Include="bin\Unity.Mvc3.dll" />
-    <Content Include="bin\WebGrease.dll" />
     <Content Include="Content\bootstrap-theme.css" />
     <Content Include="Content\bootstrap-theme.min.css" />
     <Content Include="Content\bootstrap.css" />
@@ -287,7 +281,14 @@
     <Content Include="Content\CheckCode\IFElse.txt" />
     <Content Include="Content\css\awesomplete.css" />
     <Content Include="Content\css\bootstrap.min.css" />
+    <Content Include="Content\css\bootstrap-LICENSE.txt" />
     <Content Include="Content\css\c3.min.css" />
+    <Content Include="Content\css\c3-LICENSE.txt" />
+    <Content Include="Content\css\d3-LICENSE.txt" />
+    <Content Include="Content\css\jquery-report-LICENSE.txt" />
+    <Content Include="Content\css\jquery-ui-report-LICENSE.txt" />
+    <Content Include="Content\css\wordcloud-LICENSE.txt" />
+    <Content Include="Content\css\xlsx-LICENSE.txt" />
     <Content Include="Content\css\demos.css" />
     <Content Include="Content\css\epistyle-blue.css" />
     <Content Include="Content\css\epistyle-blue_controls.css" />
@@ -492,6 +493,8 @@
     <Content Include="Scripts\jquery-1.6.3.min.js" />
     <Content Include="Scripts\jquery-1.6.min.js" />
     <Content Include="Scripts\jquery-1.7.1.js" />
+    <Content Include="Scripts\jquery-report-1.12.4.js" />
+    <Content Include="Scripts\jquery-ui-report-1.13.3.js" />
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
     <Content Include="fonts\glyphicons-halflings-regular.ttf" />
@@ -559,6 +562,7 @@
     <Content Include="Scripts\PIE.htc" />
     <Content Include="Scripts\Print.js" />
     <Content Include="Scripts\wordcloud2.js" />
+    <Content Include="Scripts\xlsx-0.20.3.full.min.js" />
     <Content Include="Scripts\_references.js" />
     <Content Include="Content\Text\Survey.xlsx" />
     <None Include="Properties\DataSources\Epi.Web.Common.Message.CacheDependencyResponse.datasource" />
@@ -695,6 +699,29 @@
     <VisualStudioVersion Condition="'$(VisualStudioVersion)' == ''">10.0</VisualStudioVersion>
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
   </PropertyGroup>
+  <Target Name="EnsureFrontendAssets" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('Content\css\bootstrap.min.css') Or !Exists('Scripts\bootstrapV4.min.js') Or !Exists('Content\css\bootstrap-LICENSE.txt') Or !Exists('Content\css\c3.min.css') Or !Exists('Scripts\c3.min.js') Or !Exists('Content\css\c3-LICENSE.txt') Or !Exists('Scripts\d3-5.8.2.min.js') Or !Exists('Content\css\d3-LICENSE.txt') Or !Exists('Scripts\jquery-report-1.12.4.js') Or !Exists('Scripts\jquery-ui-report-1.13.3.js') Or !Exists('Content\css\jquery-report-LICENSE.txt') Or !Exists('Content\css\jquery-ui-report-LICENSE.txt') Or !Exists('Scripts\wordcloud2.js') Or !Exists('Content\css\wordcloud-LICENSE.txt') Or !Exists('Scripts\xlsx-0.20.3.full.min.js') Or !Exists('Content\css\xlsx-LICENSE.txt')" Text="Restore frontend assets with npm ci --ignore-scripts and npm run assets:restore from the repository root before building." />
+    <GetFileHash Files="Content\css\bootstrap.min.css" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_BootstrapCssHash" />
+    </GetFileHash>
+    <GetFileHash Files="Scripts\bootstrapV4.min.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_BootstrapScriptHash" />
+    </GetFileHash>
+    <Error Condition="'%(_BootstrapCssHash.FileHash)' != 'F886516F3D41E9E7BD994C7F7A39A89CAFAE9483F90396CB0DDEAFE8D1EA5E72'" Text="The generated Bootstrap assets are stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <Error Condition="'%(_BootstrapScriptHash.FileHash)' != '423217ABF8775CEA2DC30FA1FE3E1C5E24DC359A80F1C37AD29A86094BFE81D1'" Text="The generated Bootstrap assets are stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\d3-5.8.2.min.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_D3AssetHash" />
+    </GetFileHash>
+    <Error Condition="'%(_D3AssetHash.FileHash)' != 'CA9765A09E7364DDE0D7671A4B06BB059AFD8364DC8C3BEEA08B394CD7DD2DB6'" Text="The generated D3 asset is missing its expected security patch. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\wordcloud2.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_WordCloudAssetHash" />
+    </GetFileHash>
+    <Error Condition="'%(_WordCloudAssetHash.FileHash)' != 'EA6CC8FD0CEE864130DCC3844F537E61E7E17A50AFD74C4680FA5E9B593E0DC0'" Text="The generated WordCloud asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\xlsx-0.20.3.full.min.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_SheetJsAssetHash" />
+    </GetFileHash>
+    <Error Condition="'%(_SheetJsAssetHash.FileHash)' != 'CC015130AA8521E7F088F88898EBA949CCDCBFB38DF0BD129B44B7273C3A6F41'" Text="The generated SheetJS asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+  </Target>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />
   <Import Project="$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v10.0\WebApplications\Microsoft.WebApplication.targets" Condition="false" />
@@ -718,13 +745,6 @@
       </FlavorProperties>
     </VisualStudio>
   </ProjectExtensions>
-  <Import Project="$(SolutionDir)\.nuget\NuGet.targets" Condition="Exists('$(SolutionDir)\.nuget\NuGet.targets')" />
-  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
-    <PropertyGroup>
-      <ErrorText>This project references NuGet package(s) that are missing on this computer. Enable NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
-    </PropertyGroup>
-    <Error Condition="!Exists('$(SolutionDir)\.nuget\NuGet.targets')" Text="$([System.String]::Format('$(ErrorText)', '$(SolutionDir)\.nuget\NuGet.targets'))" />
-  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

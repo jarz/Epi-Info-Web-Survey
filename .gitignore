@@ -178,11 +178,9 @@ PublishScripts/
 # NuGet Packages
 *.nupkg
 # The packages folder can be ignored because of Package Restore
-**/[Pp]ackages/*
-# except build/, which is used as an MSBuild target.
-!**/[Pp]ackages/build/
-# Uncomment if necessary however generally it will be regenerated when needed
-#!**/[Pp]ackages/repositories.config
+**/[Pp]ackages/
+.nuget/NuGet.exe
+.nuget/NuGet.targets
 # NuGet v3's project.json files produces more ignorable files
 *.nuget.props
 *.nuget.targets
@@ -240,6 +238,23 @@ ServiceFabricBackup/
 # Node.js Tools for Visual Studio
 .ntvs_analysis.dat
 node_modules/
+/Epi.Web/Content/css/bootstrap.min.css
+/Epi.Web/Content/css/bootstrap-LICENSE.txt
+/Epi.Web/Scripts/bootstrapV4.min.js
+/Epi.Web/Content/css/c3.min.css
+/Epi.Web/Content/css/c3-LICENSE.txt
+/Epi.Web/Scripts/c3.min.js
+/Epi.Web/Content/css/d3-LICENSE.txt
+/Epi.Web/Scripts/d3-5.8.2.min.js
+/Epi.Web/Scripts/jquery-report-1.12.4.js
+/Epi.Web/Scripts/jquery-ui-report-1.12.1.js
+/Epi.Web/Scripts/jquery-ui-report-1.13.3.js
+/Epi.Web/Scripts/wordcloud2.js
+/Epi.Web/Content/css/wordcloud-LICENSE.txt
+/Epi.Web/Scripts/xlsx-0.20.3.full.min.js
+/Epi.Web/Content/css/xlsx-LICENSE.txt
+/Epi.Web/Content/css/jquery-report-LICENSE.txt
+/Epi.Web/Content/css/jquery-ui-report-LICENSE.txt
 
 # Paket dependency manager
 .paket/paket.exe
