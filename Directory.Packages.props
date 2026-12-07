@@ -17,5 +17,30 @@
     <PackageVersion Include="System.Threading.Tasks.Extensions" Version="4.6.3" />
     <PackageVersion Include="System.ValueTuple" Version="4.6.2" />
     <PackageVersion Include="Unity" Version="2.1.505.0" />
+    <PackageVersion Include="bootstrap" Version="3.4.1" />
+    <PackageVersion Include="ImranB.ModelBindingFix" Version="1.1.0" />
+    <PackageVersion Include="jQuery" Version="3.5.0" />
+    <PackageVersion Include="jquery.mobile" Version="0.5.3" />
+    <PackageVersion Include="jQuery.UI.Combined" Version="1.8.12" />
+    <PackageVersion Include="jQuery.Validation" Version="1.19.4" />
+    <PackageVersion Include="jQuery.vsdoc" Version="1.6" />
+    <PackageVersion Include="knockoutjs" Version="2.0.0" />
+    <PackageVersion Include="Microsoft.AspNet.Providers" Version="1.1" />
+    <PackageVersion Include="Microsoft.AspNet.Providers.Core" Version="1.0" />
+    <PackageVersion Include="Microsoft.AspNet.Web.Optimization" Version="1.0.0-beta2" />
+    <PackageVersion Include="Microsoft.AspNet.WebApi" Version="5.2.9" />
+    <PackageVersion Include="Microsoft.AspNet.WebApi.Client" Version="5.2.9" />
+    <PackageVersion Include="Microsoft.AspNet.WebApi.Core" Version="5.2.9" />
+    <PackageVersion Include="Microsoft.AspNet.WebApi.WebHost" Version="5.2.9" />
+    <PackageVersion Include="Microsoft.Data.Edm" Version="5.6.2" />
+    <PackageVersion Include="Microsoft.Data.OData" Version="5.8.4" />
+    <PackageVersion Include="Microsoft.Data.Services.Client" Version="5.6.2" />
+    <PackageVersion Include="Microsoft.jQuery.Unobtrusive.Ajax" Version="2.0.20505.0" />
+    <PackageVersion Include="Microsoft.jQuery.Unobtrusive.Validation" Version="2.0.20505.0" />
+    <PackageVersion Include="Microsoft.WindowsAzure.ConfigurationManager" Version="2.0.3" />
+    <PackageVersion Include="Modernizr" Version="2.0.6" />
+    <PackageVersion Include="System.Spatial" Version="5.6.2" />
+    <PackageVersion Include="Unity.Mvc3" Version="1.1" />
+    <PackageVersion Include="WebGrease" Version="1.0.0" />
   </ItemGroup>
 </Project>
