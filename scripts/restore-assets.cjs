@@ -139,6 +139,13 @@ managerTimepicker = replaceExactly(
     1,
     'timepicker timezone change binding'
 );
+managerTimepicker = replaceExactly(
+    managerTimepicker,
+    '.focus(function',
+    '.on(\'focus\', function',
+    1,
+    'timepicker focus binding'
+);
 managerTimepicker = replaceExactly(managerTimepicker, '.bind(', '.on(', 4, 'timepicker slider bindings');
 managerTimepicker = replaceExactly(
     managerTimepicker,

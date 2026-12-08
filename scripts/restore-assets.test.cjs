@@ -152,7 +152,7 @@ test('restores pinned assets, patches D3 and preserves WordCloud defaults', () =
             path.join(root, 'Epi.Web/Scripts/jquery-ui-timepicker-addon-manager.js'),
             'utf8'
         );
-        assert.doesNotMatch(managerTimepicker, /\$\.isFunction|\$\.trim\(|\.bind\s*\(|\.change\s*\(|\.click\s*\(\s*\)/);
+        assert.doesNotMatch(managerTimepicker, /\$\.isFunction|\$\.trim\(|\.bind\s*\(|\.change\s*\(|\.click\s*\(\s*\)|\.focus\s*\(/);
 
         for (const source of [managerValidation, managerMask, managerTimepicker]) {
             assert.doesNotMatch(source, /[ \t]+\r?$/m);

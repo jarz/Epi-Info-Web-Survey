@@ -12,7 +12,7 @@ from submitting. e.g we certainly dont want to prevent submit or save to perform
 
             var $this = $(this);
 
-            $('#' + id).focus(function (event) {
+            $('#' + id).on('focus', function (event) {
                 
                 if (event.keyCode == 13) {
                     event.preventDefault();
@@ -20,7 +20,7 @@ from submitting. e.g we certainly dont want to prevent submit or save to perform
                 }
             });
 
-            $('#' + id).keydown(function (event) {
+            $('#' + id).on('keydown', function (event) {
                 
                 if (event.keyCode == 13) {
                     event.preventDefault();

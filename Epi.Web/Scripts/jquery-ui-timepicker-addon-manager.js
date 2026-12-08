@@ -187,7 +187,7 @@ $.extend(Timepicker.prototype, {
 		if (o.altField)
 			tp_inst.$altInput = $(o.altField)
 				.css({ cursor: 'pointer' })
-				.focus(function(){ $input.trigger("focus"); });
+				.on('focus', function(){ $input.trigger("focus"); });
 
 		if(tp_inst._defaults.minDate==0 || tp_inst._defaults.minDateTime==0)
 		{

@@ -271,7 +271,7 @@
         //LoadResponsesSurveyKey
         //LoadResponseUserPublishKey
         //DownLoadTemplate
-        $('#LoadResponsesSurveyKey').change(function ()
+        $('#LoadResponsesSurveyKey').on('change', function ()
         {
 
             if ($("#LoadResponseUserPublishKey").val() != "" && $("#LoadResponsesSurveyKey").val()!= "") {
@@ -285,7 +285,7 @@
                 $("#DownLoadTemplate").css('cursor', 'not-allowed');
             }
         });
-        $("#LoadResponseUserPublishKey").change(function ()
+        $("#LoadResponseUserPublishKey").on("change", function ()
         {
 
             if ($("#LoadResponsesSurveyKey").val()!= "" && $("#LoadResponseUserPublishKey").val() != "")
@@ -348,7 +348,7 @@
 
             modal: true
         });
-        $(".DataSets").change(function ()
+        $(".DataSets").on("change", function ()
         {
 
 
@@ -364,7 +364,7 @@
 
 
         });
-       $(".Report").change(function ()
+       $(".Report").on("change", function ()
         {
 
 
@@ -432,10 +432,10 @@
         //('#Path').val('');
         //('#Newfile').val('');
 
-         $("#ValueSetFilePath").change(function () {
+         $("#ValueSetFilePath").on("change", function () {
             EnableUpdateButton()
         });
-          $("#ValueSetUserPublishKey").change(function () {
+          $("#ValueSetUserPublishKey").on("change", function () {
             EnableUpdateButton()
           });
 
@@ -2152,7 +2152,7 @@
                                                         alert('failed');
                                                     }
                                                 }
-                                    $(".Dashboard").change(function () {
+                                    $(".Dashboard").on("change", function () {
 
 
 

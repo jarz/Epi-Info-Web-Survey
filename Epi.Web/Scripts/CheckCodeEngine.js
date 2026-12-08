@@ -1632,7 +1632,7 @@ function CCE_GoToControlOrPage(controlOrPage) {
     }
     else {
         var controlId = '#mvcdynamicfield_' + controlOrPage.toLowerCase();
-        $(controlId).focus();
+        $(controlId).trigger("focus");
 
     }
 }
