@@ -47,19 +47,7 @@ namespace Epi.Web.MVC.Test.Views
             "~/Content/bootstrap.min.css",
             "~/Content/css/demos.css",
             "~/Content/css/jloading-overlay.css",
-            "~/Content/css/jqm-datebox.css",
             "~/Content/css/jquery-ui-1.8.16.custom.css",
-            "~/Content/css/jquery.mobile.datebox-1.0.1.css",
-            "~/Content/css/jquery.mobile.simpledialog.min.css",
-            "~/Content/css/jquery.simpledialog.0.1.css",
-            "~/Content/jquery.mobile-1.0b3.css",
-            "~/Content/jquery.mobile-1.0b3.min.css",
-            "~/Content/jquery.mobile-1.1.1.css",
-            "~/Content/jquery.mobile-1.1.1.min.css",
-            "~/Content/jquery.mobile.structure-1.1.1.css",
-            "~/Content/jquery.mobile.structure-1.1.1.min.css",
-            "~/Content/jquery.mobile.theme-1.1.1.css",
-            "~/Content/jquery.mobile.theme-1.1.1.min.css",
             "~/Content/Site.css",
             "~/Content/themes/base/jquery.ui.accordion.css",
             "~/Content/themes/base/jquery.ui.all.css",
@@ -80,9 +68,6 @@ namespace Epi.Web.MVC.Test.Views
             "~/Scripts/bootstrap.js",
             "~/Scripts/bootstrap.min.js",
             "~/Scripts/jloading-overlay.js",
-            "~/Scripts/jqm-datebox.core.js",
-            "~/Scripts/jqm-datebox.mode.flipbox.js",
-            "~/Scripts/jqm-docs.js",
             "~/Scripts/jquery-1.5.1.js",
             "~/Scripts/jquery-1.5.1.min.js",
             "~/Scripts/jquery-1.6.2.min.js",
@@ -97,15 +82,7 @@ namespace Epi.Web.MVC.Test.Views
             "~/Scripts/jquery-ui-1.8.12.min.js",
             "~/Scripts/jquery-ui-timepicker-addon.js",
             "~/Scripts/jquery.js",
-            "~/Scripts/jquery.mobile-1.0b3.js",
-            "~/Scripts/jquery.mobile-1.0b3.min.js",
-            "~/Scripts/jquery.mobile-1.1.1.js",
-            "~/Scripts/jquery.mobile-1.1.1.min.js",
-            "~/Scripts/jquery.mobile.datebox-1.0.1.js",
-            "~/Scripts/jquery.mobile.simpledialog.min.js",
-            "~/Scripts/jquery.mobile.simpledialog2.min.js",
             "~/Scripts/jquery.number_format.js",
-            "~/Scripts/jquery.simpledialog.0.1.min.js",
             "~/Scripts/jquery.ui.all.css",
             "~/Scripts/jquery.unobtrusive-ajax.js",
             "~/Scripts/jquery.unobtrusive-ajax.min.js",
@@ -326,6 +303,33 @@ namespace Epi.Web.MVC.Test.Views
         {
             string layout = WebProject.Read(MobileLayout);
             string project = System.IO.File.ReadAllText(System.IO.Path.Combine(WebProject.Root, "Epi.Web.csproj"));
+            ISet<string> content = WebProject.CsprojContentItems();
+            string[] retiredAssets =
+            {
+                "~/Content/css/jqm-datebox.css",
+                "~/Content/css/jquery.mobile.datebox-1.0.1.css",
+                "~/Content/css/jquery.mobile.simpledialog.min.css",
+                "~/Content/css/jquery.simpledialog.0.1.css",
+                "~/Content/jquery.mobile-1.0b3.css",
+                "~/Content/jquery.mobile-1.0b3.min.css",
+                "~/Content/jquery.mobile-1.1.1.css",
+                "~/Content/jquery.mobile-1.1.1.min.css",
+                "~/Content/jquery.mobile.structure-1.1.1.css",
+                "~/Content/jquery.mobile.structure-1.1.1.min.css",
+                "~/Content/jquery.mobile.theme-1.1.1.css",
+                "~/Content/jquery.mobile.theme-1.1.1.min.css",
+                "~/Scripts/jqm-datebox.core.js",
+                "~/Scripts/jqm-datebox.mode.flipbox.js",
+                "~/Scripts/jqm-docs.js",
+                "~/Scripts/jquery.mobile-1.0b3.js",
+                "~/Scripts/jquery.mobile-1.0b3.min.js",
+                "~/Scripts/jquery.mobile-1.1.1.js",
+                "~/Scripts/jquery.mobile-1.1.1.min.js",
+                "~/Scripts/jquery.mobile.datebox-1.0.1.js",
+                "~/Scripts/jquery.mobile.simpledialog.min.js",
+                "~/Scripts/jquery.mobile.simpledialog2.min.js",
+                "~/Scripts/jquery.simpledialog.0.1.min.js"
+            };
 
             Assert.That(layout, Does.Contain("Scripts/mobile-dialogs.js"));
             Assert.That(layout, Does.Contain("Content/css/mobile-native.css"));
@@ -333,6 +337,11 @@ namespace Epi.Web.MVC.Test.Views
             Assert.That(layout, Does.Not.Contain("datebox"));
             Assert.That(layout, Does.Not.Contain("simpledialog"));
             Assert.That(project, Does.Not.Contain("<PackageReference Include=\"jquery.mobile\""));
+            foreach (string asset in retiredAssets)
+            {
+                Assert.That(WebProject.FileExists(asset), Is.False, asset);
+                Assert.That(content.Contains(asset), Is.False, asset);
+            }
         }
 
         [Test]
