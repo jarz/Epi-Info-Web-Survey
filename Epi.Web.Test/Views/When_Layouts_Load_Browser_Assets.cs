@@ -49,10 +49,14 @@ namespace Epi.Web.MVC.Test.Views
             "~/Content/css/jloading-overlay.css",
             "~/Content/css/jqm-datebox.css",
             "~/Content/css/jquery-ui-1.8.16.custom.css",
+            "~/Content/css/jquery.mobile.datebox-1.0.1.css",
+            "~/Content/css/jquery.mobile.simpledialog.min.css",
             "~/Content/css/jquery.simpledialog.0.1.css",
             "~/Content/jquery.mobile-1.0b3.css",
             "~/Content/jquery.mobile-1.0b3.min.css",
+            "~/Content/jquery.mobile-1.1.1.css",
             "~/Content/jquery.mobile-1.1.1.min.css",
+            "~/Content/jquery.mobile.structure-1.1.1.css",
             "~/Content/jquery.mobile.structure-1.1.1.min.css",
             "~/Content/jquery.mobile.theme-1.1.1.css",
             "~/Content/jquery.mobile.theme-1.1.1.min.css",
@@ -91,10 +95,15 @@ namespace Epi.Web.MVC.Test.Views
             "~/Scripts/jquery-1.9.1.min.js",
             "~/Scripts/jquery-ui-1.8.12.js",
             "~/Scripts/jquery-ui-1.8.12.min.js",
+            "~/Scripts/jquery-ui-timepicker-addon.js",
             "~/Scripts/jquery.js",
             "~/Scripts/jquery.mobile-1.0b3.js",
             "~/Scripts/jquery.mobile-1.0b3.min.js",
+            "~/Scripts/jquery.mobile-1.1.1.js",
             "~/Scripts/jquery.mobile-1.1.1.min.js",
+            "~/Scripts/jquery.mobile.datebox-1.0.1.js",
+            "~/Scripts/jquery.mobile.simpledialog.min.js",
+            "~/Scripts/jquery.mobile.simpledialog2.min.js",
             "~/Scripts/jquery.number_format.js",
             "~/Scripts/jquery.simpledialog.0.1.min.js",
             "~/Scripts/jquery.ui.all.css",
@@ -149,8 +158,6 @@ namespace Epi.Web.MVC.Test.Views
             {
                 MobileLayout, new[]
                 {
-                    "style  ~/Content/jquery.mobile-1.1.1.css",
-                    "style  ~/Content/jquery.mobile.structure-1.1.1.css",
                     "style  ~/Content/Site.Mobile.css",
                     "style  ~/Content/css/MobilePage.css",
                     "style  ~/Content/css/validationEngine.jquery.Mobile.css",
@@ -163,6 +170,7 @@ namespace Epi.Web.MVC.Test.Views
                     "script ~/Scripts/mobileautocomplete.js",
                     "script ~/Scripts/jquery-1.7.1.js",
                     "script ~/Scripts/jquery-ui-1.8.16.custom.min.js",
+                    "script ~/Scripts/mobile-dialogs.js",
                     "script ~/Scripts/jquery.validationEngine.js",
                     "script ~/Scripts/jquery.validationEngine-en.js",
                     "script ~/Scripts/jquery.numeric.js",
@@ -172,14 +180,9 @@ namespace Epi.Web.MVC.Test.Views
                     "script ~/Scripts/jquery.PreventEnter.js",
                     "script ~/Scripts/jquery-ui-sliderAccess.js",
                     "script ~/Scripts/jquery.tools.min.js",
-                    "script ~/Scripts/jquery.mobile-1.1.1.js",
-                    "script ~/Scripts/jquery.mobile.datebox-1.0.1.js",
-                    "style  ~/Content/css/jquery.mobile.datebox-1.0.1.css",
-                    "style  ~/Content/css/jquery.mobile.simpledialog.min.css",
-                    "script ~/Scripts/jquery.mobile.simpledialog.min.js",
-                    "script ~/Scripts/jquery.mobile.simpledialog2.min.js",
                     "style  ~/Content/css/MobileEpiStyle.css",
                     "style  ~/Content/css/mobile-epistyle-blue.css",
+                    "style  ~/Content/css/mobile-native.css",
                 }
             },
             {
@@ -316,6 +319,20 @@ namespace Epi.Web.MVC.Test.Views
         public void Then_Scripts_And_Stylesheets_Load_In_The_Characterized_Order(string layout)
         {
             Assert.That(AssetsOf(layout).Select(asset => asset.ToString()), Is.EqualTo(ExpectedLoadOrder[layout]));
+        }
+
+        [Test]
+        public void Then_Mobile_Layout_Uses_Native_Controls_And_Does_Not_Load_jQuery_Mobile()
+        {
+            string layout = WebProject.Read(MobileLayout);
+            string project = System.IO.File.ReadAllText(System.IO.Path.Combine(WebProject.Root, "Epi.Web.csproj"));
+
+            Assert.That(layout, Does.Contain("Scripts/mobile-dialogs.js"));
+            Assert.That(layout, Does.Contain("Content/css/mobile-native.css"));
+            Assert.That(layout, Does.Not.Contain("jquery.mobile"));
+            Assert.That(layout, Does.Not.Contain("datebox"));
+            Assert.That(layout, Does.Not.Contain("simpledialog"));
+            Assert.That(project, Does.Not.Contain("<PackageReference Include=\"jquery.mobile\""));
         }
 
         [Test]
@@ -497,7 +514,7 @@ namespace Epi.Web.MVC.Test.Views
             }));
             Assert.That(applicationRoot, Is.EquivalentTo(new[]
             {
-                "~/Views/FormResponse/Index.Mobile.cshtml:266 ~",
+                "~/Views/FormResponse/Index.Mobile.cshtml:207 ~",
             }));
             Assert.That(dynamicMedia, Is.EquivalentTo(new[]
             {

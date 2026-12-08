@@ -35,7 +35,7 @@ namespace MvcDynamicForms.Fields
             }
 
             var fieldset = new TagBuilder("fieldset");
-            fieldset.Attributes.Add("data-role", "controlgroup");
+            fieldset.Attributes.Add("class", "mobile-radio-group");
             
             html.Append(fieldset.ToString(TagRenderMode.StartTag));
 

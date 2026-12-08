@@ -189,8 +189,6 @@ namespace MvcDynamicForms
             if (IsMobile)
             {
                 formWrapper.Attributes.Add("style",  "width:auto;height:auto;");
-                formWrapper.Attributes.Add("data-role", "fieldcontain");
-                formWrapper.Attributes.Add("data-ajax", "false");
             }
             else
             {

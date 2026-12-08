@@ -35,12 +35,14 @@ namespace MvcDynamicForms.Fields
             var txt = new TagBuilder("input");
             txt.Attributes.Add("name", inputName);
             txt.Attributes.Add("id", inputName);
-            txt.Attributes.Add("type", "date");
-            txt.Attributes.Add("data-role", "datebox");
-          ///  txt.Attributes.Add("data-options", "{\"mode\": \"timebox\" , \"themeInput\":\"e\" , \"themeButton\" : \"e\", \"pickPageButtonTheme\": \"e\", \"pickPageInputTheme\":\"e\", \"pickPageFlipButtonTheme\":\"a\", \"pickPageTheme\":\"e\"}");
-            txt.Attributes.Add("data-options", "{\"mode\": \"durationbox\" , \"timeFormat\":\"24\"}");
+            txt.Attributes.Add("type", "time");
+            txt.Attributes.Add("step", "1");
           
-            txt.Attributes.Add("value", Value);            
+            txt.Attributes.Add("value", Value);
+            if (Required)
+            {
+                txt.Attributes.Add("required", "required");
+            }
 
             if (FunctionObjectAfter != null && !FunctionObjectAfter.IsNull())
             {
@@ -77,14 +79,12 @@ namespace MvcDynamicForms.Fields
             //}
             if (Required == true)
             {
-                
-                txt.Attributes.Add("class", "validate[required,custom[time]]  text-input  datepicker IsTime");
+                txt.Attributes.Add("class", "IsTime validate[required]");
                 txt.Attributes.Add("data-prompt-position", "topRight:15");
             }
             else
             {
-                 
-                txt.Attributes.Add("class", "validate[custom[time]]   text-input  datepicker IsTime");
+                txt.Attributes.Add("class", "IsTime");
                 txt.Attributes.Add("data-prompt-position", "topRight:15");
             }
             //if (ReadOnly)
@@ -109,16 +109,6 @@ namespace MvcDynamicForms.Fields
             //    scriptReadOnlyText.InnerHtml = "$(function(){$('#" + inputName + "').attr('disabled','disabled')});";
             //    html.Append(scriptReadOnlyText.ToString(TagRenderMode.Normal));
             //}
-
-            var hdn = new TagBuilder("input");
-            hdn.Attributes.Add("type", "hidden");
-            hdn.Attributes.Add("id", inputName + "_hidden");
-            hdn.Attributes.Add("name", inputName);
-            hdn.Attributes.Add("value", Value);
-           
-            html.Append(hdn.ToString(TagRenderMode.SelfClosing));
-
-
 
             var wrapper = new TagBuilder(_fieldWrapper);
 

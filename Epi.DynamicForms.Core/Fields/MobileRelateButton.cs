@@ -21,14 +21,10 @@ namespace MvcDynamicForms.Fields
             var commandButtonTag = new TagBuilder("button");
 
             //commandButtonTag.Attributes.Add("text", Prompt);
-            // <button data-role="button" data-theme="submit2" data-inline="true" type="submit"  name="Submitbutton" value="Submit" >
             commandButtonTag.InnerHtml = Prompt;
             commandButtonTag.Attributes.Add("id", name);
             commandButtonTag.Attributes.Add("name", "Relate");
-            commandButtonTag.Attributes.Add("data-role", "button");
-            commandButtonTag.Attributes.Add("data-inline", "true");
             commandButtonTag.Attributes.Add("type", "submit");
-            commandButtonTag.Attributes.Add("data-theme", "submit2");
             StringBuilder StyleValues = new StringBuilder();
             //StyleValues.Append(GetControlStyle(_fontstyle.ToString(), _Prompttop.ToString(), _Promptleft.ToString(), null, Height.ToString(), _IsHidden));
             //commandButtonTag.Attributes.Add("style", StyleValues.ToString());

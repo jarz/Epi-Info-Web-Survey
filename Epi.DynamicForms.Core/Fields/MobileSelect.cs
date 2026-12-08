@@ -30,27 +30,6 @@ namespace MvcDynamicForms.Fields
             
             prompt.Attributes.Add("style", "display:block !important; ");           
             html.Append(prompt.ToString());
-            var OuterDiv = new TagBuilder("div");
-            //if (this.IsAndroidfield)
-            //{
-                 
-                OuterDiv.Attributes.Add("class", "mainselection");
-                OuterDiv.Attributes.Add("id", inputName + "_mainselection");
-                OuterDiv.SetInnerText("");
-                html.Append(OuterDiv.ToString(TagRenderMode.StartTag));
-            //}
-           // if (this.IsAndroidfield)
-           // {
-                var Div = new TagBuilder("div");
-                Div.Attributes.Add("class", "arrow_icon");
-            Div.Attributes.Add("id", inputName+"_arrow_icon");
-            Div.SetInnerText("");
-            if (ReadOnly || _IsDisabled)
-            {
-                Div.Attributes.Add("style", "background-color:lightgray !important");
-            }
-                html.Append(Div.ToString());
-            //}
             if (!IsValid)
             {
                 ErrorStyle = ";border-color: red";
@@ -59,17 +38,10 @@ namespace MvcDynamicForms.Fields
             var select = new TagBuilder("select");
             select.Attributes.Add("id", inputName);
             select.Attributes.Add("name", inputName);
-                                 
-            //if (this.IsAndroidfield)
-            //{
-                select.Attributes.Add("data-role", "none");
-                select.Attributes.Add("data-native-menu", "false");
-           // }
-            //select.Attributes.Add("data-corners",  "true");
-            //select.Attributes.Add("data-icon", "arrow-d");
-            //select.Attributes.Add("data-shadow", "true");
-            //select.Attributes.Add("data-iconshadow", "true");
-            //select.Attributes.Add("data-theme", "c");
+            if (Required)
+            {
+                select.Attributes.Add("required", "required");
+            }
             if (_form != null) {
                 FunctionObjectAfter = (EnterRule)_form.FormCheckCodeObj.GetCommand("level=field&event=after&identifier=" + _key);
                 if (FunctionObjectAfter != null && !FunctionObjectAfter.IsNull())
@@ -259,11 +231,6 @@ namespace MvcDynamicForms.Fields
             //    html.Append(optgroup.ToString(TagRenderMode.EndTag));
             //}
             html.Append(select.ToString(TagRenderMode.EndTag));
-          //  if (this.IsAndroidfield)
-           // {
- 
-                html.Append(OuterDiv.ToString(TagRenderMode.EndTag));
-           // }
             var hidden = new TagBuilder("input");
             hidden.Attributes.Add("type", "hidden");
             hidden.Attributes.Add("id", inputName + "_hidden");
@@ -272,18 +239,13 @@ namespace MvcDynamicForms.Fields
             html.Append(hidden.ToString(TagRenderMode.SelfClosing));
 
             var wrapper = new TagBuilder(_fieldWrapper);
-            string AndroidClasses = "";
-           // if (this.IsAndroidfield)
-           // {
-                AndroidClasses = " ui-field-contain   ";
-           // }
             if (!IsValid)
             {
-                wrapper.Attributes["class"] = _fieldWrapperClass + " SelectNotValid" + AndroidClasses + "   ";
+                wrapper.Attributes["class"] = _fieldWrapperClass + " SelectNotValid";
             }
             else
             {
-                wrapper.Attributes["class"] = _fieldWrapperClass + AndroidClasses + "   ";
+                wrapper.Attributes["class"] = _fieldWrapperClass;
             }
          
             if (_IsHidden)

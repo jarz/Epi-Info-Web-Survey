@@ -3,18 +3,6 @@
 }
 
 <style>
-    .ui-datebox-controls span.ui-btn-inner {
-        padding-bottom: 28px !important;
-    }
-
-    .ui-datebox-controls a span.ui-btn-inner {
-        padding-bottom: 10px !important;
-    }
-
-    .ui-datebox-controls div {
-        width: 70px !important;
-        margin: 0 0.2em !important;
-    }
     .Search {
 
         background-image: url(@Url.Content("~/Content/images/icon-search-black.png")) !important;
@@ -29,86 +17,6 @@
 </style>
 
 <script type="text/javascript">
-
-
-
-    var isShift = false;
-
-
-    function DateFormat(txt, keyCode) {
-        if (keyCode == 16)
-            isShift = true;
-
-        if (txt.value.length == 10 && keyCode != 8 && keyCode != 46) {
-            return false;
-        }
-
-        //Validate that its Numeric
-        if (keyCode < 65 || (keyCode > 90 && keyCode < 97) || keyCode > 122) {
-
-            return true;
-        }
-        else {
-            return false;
-        }
-    }
-
-    function ValidateDate(txt, keyCode) {
-        if (keyCode == 16)
-            isShift = false;
-        var val = txt.value;
-
-        if (val.length == 10) {
-            var splits = val.split("/");
-            var dt = new Date(splits[0] + "/" + splits[1] + "/" + splits[2]);
-
-            //Validation for Dates
-            if (dt.getDate() == splits[1] && dt.getMonth() + 1 == splits[0]
-                && dt.getFullYear() == splits[2]) {
-
-            }
-            else {
-                alert("Invalid Date");
-
-                return;
-            }
-
-
-        }
-        else if (val.length < 10) {
-            alert("Required mm/dd/yyyy format. Slashes will come up automatically.");
-        }
-    }
-    $(document).ready(function () {
-
-
-
-        var DateFormat = '@Model.CurrentCultureDateFormat'
-
-       DateFormat = DateFormat.toLocaleLowerCase().toString();
-
-        // Start fix for en-us format
-       if (DateFormat=="m/d/yy"){
-           DateFormat ="mm/dd/yy"
-       }
-         // End fix for en-us format
-       $(".IsDate").each(function () {
-          //  alert(1)
-             var  DateValue =  $(this).val();
-             //$(this).datepicker("option", "dateFormat", DateFormat);
-             $(this).val(DateValue);
-         });
-
-        $(".IsTime").each(function () {
-
-
-            var DateValue = $("#" + this.id +"_hidden").val();
-            //alert(DateValue);
-            //$(this).datepicker("option", "dateFormat", DateFormat);
-            $(this).val(DateValue);
-        });
-
-    });
     //Check Code Logic start
      @Html.Raw(Model.Form.FormJavaScript)
     //Check code logic end
@@ -176,11 +84,6 @@
         $("#myform")[0].action = actionUrlP;
         $("#myform").submit();
     }
-
-    $(document).bind('mobileinit', function () {
-        $.mobile.selectmenu.prototype.options.nativeMenu = false;
-        alert();
-    });
 
     function OpenRelateNavigationDialog() {
         //$("#RelateNavigation").dialog("open");
@@ -487,9 +390,9 @@
 
         ///////////Adding Red Border for none valid controls start ///////////////////
 
-        $('.SelectNotValid').find('.ui-btn').css("border-color", "red");
-        $('.TimePickerNotValid').find('.ui-input-datebox').css("border-color", "red");
-        $('.DatePickerNotValid').find('.ui-input-datebox').css("border-color", "red");
+        $('.SelectNotValid').find('select').css("border-color", "red");
+        $('.TimePickerNotValid').find('input[type="time"]').css("border-color", "red");
+        $('.DatePickerNotValid').find('input[type="date"]').css("border-color", "red");
 
         ///////////Adding Red Border for none valid controls end ///////////////////
 
@@ -507,21 +410,9 @@
 
             if ('@Model.Form.StatusId' == '1') { //if clicking the save button for the first time
 
-                $('#Savebutton1').simpledialog2({
-                    'mode': 'blank',
-                    'prompt': false,
-                    'forceInput': false,
-                    'useModal': true,
-                    'buttons': {
-                        'OK': {
-                            click: function () {
-                                $('#dialogoutput').text('OK');
-                            }
-                        }
-
-                    },
-                    'blankContent': "<div class='success'><div class='image'><img src='@Url.Content("~/Content/images/button_check.png")' style='vertical-align: middle; padding-right:5px; width:24px;'alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div>  <p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea " + "value=" + GetRedirectionUrl().toString() + "  id='url' cols='65'  class='surveryLinkTxtArea' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' class='passcodeBox1'>" + passcode1 + "</span></p> <hr/> <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65'  style='  height:30px;  white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject + "</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p>  <p><label for='confirmemail'style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'> <a  onclick ='SendEmail();'  class='login'  style='width:50px; padding:8px 15px !important;'>Send Email</a></div></p>  <br /> <p style='font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>"
-                })
+                ShowMobileDialog(
+                    'Your survey has been saved.',
+                    "<div class='success'><div class='image'><img src='@Url.Content("~/Content/images/button_check.png")' style='vertical-align: middle; padding-right:5px; width:24px;' alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div><p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea id='url' cols='65' class='surveryLinkTxtArea' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' class='passcodeBox1'>" + passcode1 + "</span></p><hr/><p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65' style='height:30px; white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject + "</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p><p><label for='confirmemail' style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'><button type='button' class='login' onclick='SendEmail();'>Send Email</button></div></p><br/><p style='font-size:8pt; padding:5px; background:#ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>");
 
             }
 
@@ -632,21 +523,9 @@
         var passcode1 = '@Model.Form.PassCode';
         var Subject = "Link for Survey: " + '@Model.Form.SurveyInfo.SurveyName';
 
-        $(this).simpledialog2({
-            'mode': 'blank',
-            'prompt': false,
-            'forceInput': false,
-            'useModal': true,
-            'buttons': {
-                'OK': {
-                    click: function () {
-                        $('#dialogoutput').text('OK');
-                    }
-                }
-
-            },
-            'blankContent': "<div class='success'><div class='image'><img src='@Url.Content("~/Content/images/button_check.png")' style='vertical-align: middle; padding-right:5px; width:24px;'alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div>  <p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea " + "value=" + GetRedirectionUrl().toString() + "  id='url' cols='65' class='surveryLinkTxtArea' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' class='passcodeBox1'>" + passcode1 + "</span></p> <hr/> <p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65'  style='  height:30px;  white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject + "</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p>  <p><label for='confirmemail' style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'> <a  onclick ='SendEmail();'  class='login'  style='width:50px; padding:8px 15px !important;'>Send Email</a></div></p>  <br /> <p style='font-size: 8pt; padding: 5px; background: #ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>"
-        })
+        ShowMobileDialog(
+            'Your survey has been saved.',
+            "<div class='success'><div class='image'><img src='@Url.Content("~/Content/images/button_check.png")' style='vertical-align: middle; padding-right:5px; width:24px;' alt=''/></div><div class='message' style='width:85% !important;'>Your Survey has been saved.</div><div style='clear:both;'></div></div><p><span style='font-weight:bold;'>Survey Link:</span><br /><textarea id='url' cols='65' class='surveryLinkTxtArea' readonly='readonly'>" + GetRedirectionUrl().toString() + "</textarea></p><p style='font-weight:bold;'>Pass Code: <span id='spPassCode' class='passcodeBox1'>" + passcode1 + "</span></p><hr/><p>Enter your email address to have the Survey Link and Pass Code emailed to you.</p><p><span style='font-weight:bold;'>Email Subject:</span><br /><textarea id='Subject' cols='65' style='height:30px; white-space:pre; border:1px solid #aecfea; padding:4px; margin-top:4px;'>" + Subject + "</textarea></p><p><label for='email' style='font-weight:bold;'>Email:</label> <input id='email' type='email' /></p><p><label for='confirmemail' style='font-weight:bold;'>Confirm Email:</label> <input id='confirmemail' type='email' /><div align='center'><button type='button' class='login' onclick='SendEmail();'>Send Email</button></div></p><br/><p style='font-size:8pt; padding:5px; background:#ffffa8; margin-top:-5px;'><strong>Note:</strong> Your email address will not be saved and will only be used to send you the survey link.</p>");
 
 
 
@@ -657,22 +536,9 @@
 
     $(document).delegate('#close', 'click', function () {
 
-        $(this).simpledialog2({
-            'mode': 'blank',
-            'headerText': "Exit Survey",
-            //   'prompt': "tste",
-            'forceInput': false,
-            'useModal': true,
-            'buttons': {
-                'OK': {
-                    click: function () {
-                        $('#dialogoutput').text('OK');
-                    }
-                }
-
-            },
-            'blankContent': "<div id=\"exitdialog\" title=\"Exit Survey\" ><p style=\"font-size:1.0em; font-weight:600;\">Are you sure you want to exit this Survey? </p><p style=\"font-size:1.0em; font-weight:300;\">Any unsaved changes will be lost!<br /></p><p><div align='right'> <a  onclick ='ExitSurvey();'  class='login'  style='width:50px; padding:8px 15px !important;'>Exit Survey</a>        <a class='login'  style='width:50px; padding:8px 15px !important;'rel='close'   id='simpleclose'>Cancel</a></div></p>"
-        })
+        ShowMobileDialog(
+            'Exit Survey',
+            "<div id='exitdialog'><p style='font-size:1em; font-weight:600;'>Are you sure you want to exit this Survey?</p><p style='font-size:1em; font-weight:300;'>Any unsaved changes will be lost!</p><p style='text-align:right;'><button type='button' class='login' onclick='ExitSurvey();'>Exit Survey</button><button type='button' class='login' rel='close' id='simpleclose'>Cancel</button></p></div>");
 
     });
 
@@ -951,7 +817,7 @@ function successFunc(data, status) {
 
     <div align="right">
         @*<button  class="MobileExitSurvey"    type="submit" id="close">Exit Survey</button>*@
-        <button type="button" onclick="Save();" id="Savebutton1" name="Savebutton" value="save" data-role="button" data-theme="save23" data-inline="true" data-iconpos="notext"></button>
+        <button type="button" onclick="Save();" id="Savebutton1" name="Savebutton" value="save" aria-label="Save">Save</button>
         <a id="close" class="exitsurvey">Exit</a>
         @* <a id="close" class="exitsurvey" onclick="Submit();"  href="@Url.RouteUrl(null, new { controller = "Home", action = "Index", SurveyId = Model.SurveyInfo.SurveyId })">Exit</a>*@
     </div>
@@ -1037,7 +903,7 @@ function successFunc(data, status) {
 
             <div id="savediv" align="center">
                 @*<a  onclick="Save();" style="" class="save" title="Click this button to finish the survey later. Use the survey link and pass code provided to return to the survey at a later time.">&nbsp;</a> *@
-                <button type="button" onclick="Save();" id="Savebutton1" name="Savebutton" value="save" data-role="button" data-theme="save1" data-inline="true" data-iconpos="notext"></button>
+                <button type="button" onclick="Save();" id="Savebutton1" name="Savebutton" value="save" aria-label="Save">Save</button>
                 @*onclick="Save();"*@
             </div>
          
@@ -1047,7 +913,7 @@ function successFunc(data, status) {
                 {
                 <div id="next" align="right" style="margin-top:-8px !important;">
                     @*<a  name="Submitbutton" onclick="Submit();" class="submits" >Submit</a>*@
-                    <button onclick="EnableAllControls()" data-role="button" data-theme="submit1" data-inline="true" type="submit" name="Submitbutton" value="Submit">Submit</button>
+                    <button onclick="EnableAllControls()" type="submit" name="Submitbutton" value="Submit">Submit</button>
                 </div>
                 }
             }
@@ -1084,7 +950,8 @@ function successFunc(data, status) {
     <p><label id="DialogBoxPrempt">Prompt</label></p>
     <p>
         <input id="DialogBoxInput" type="text" onclick="CCE_GetDateTimePicker();" style="width: 240px;" />
-        <input id="DialogBoxTimeInput" type="time" step="1" data-role="none" aria-labelledby="DialogBoxPrempt" style="display:none;" />
+        <input id="DialogBoxDateInput" type="date" aria-labelledby="DialogBoxPrempt" style="display:none;" />
+        <input id="DialogBoxTimeInput" type="time" step="1" aria-labelledby="DialogBoxPrempt" style="display:none;" />
     </p>
     <p style="text-align:left;">
         <button id="YesButton" type="button" class="login" style="width:50px;" onclick="CCE_YesNoClick('Yes');">Yes</button>&nbsp;

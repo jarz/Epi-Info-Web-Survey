@@ -20,7 +20,6 @@
     <PackageVersion Include="bootstrap" Version="3.4.1" />
     <PackageVersion Include="ImranB.ModelBindingFix" Version="1.1.0" />
     <PackageVersion Include="jQuery" Version="3.5.0" />
-    <PackageVersion Include="jquery.mobile" Version="0.5.3" />
     <PackageVersion Include="jQuery.UI.Combined" Version="1.8.12" />
     <PackageVersion Include="jQuery.Validation" Version="1.19.4" />
     <PackageVersion Include="jQuery.vsdoc" Version="1.6" />

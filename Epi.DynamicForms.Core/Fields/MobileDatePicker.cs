@@ -156,10 +156,6 @@ namespace MvcDynamicForms.Fields
             var inputName = _fieldPrefix + _key;
             string ErrorStyle = string.Empty;
 
-            CultureInfo currentCulture = Thread.CurrentThread.CurrentCulture;
-            string DateFormat = currentCulture.DateTimeFormat.ShortDatePattern;
-            //DateFormat = DateFormat.Remove(DateFormat.IndexOf("y"), 2);
-
             // prompt label
             var prompt = new TagBuilder("label");
             prompt.SetInnerText(Prompt);
@@ -175,24 +171,22 @@ namespace MvcDynamicForms.Fields
             if (!IsValid)
             {
                 ErrorStyle = ";border-color: red";
-                NewDateFormat = GetRightDateFormat(Response, "YYYY-MM-DD", DateFormat);
+                NewDateFormat = GetRightDateFormat(Response, "YYYY-MM-DD", "yyyy-mm-dd");
             }
             else
             {
-                NewDateFormat = GetRightDateFormat(Response, "YYYY-MM-DD", DateFormat);
+                NewDateFormat = GetRightDateFormat(Response, "YYYY-MM-DD", "yyyy-mm-dd");
             }
             var txt = new TagBuilder("input");
             txt.Attributes.Add("name", inputName);
             txt.Attributes.Add("id", inputName);
-            txt.Attributes.Add("type", "text");
-            txt.Attributes.Add("Theme", "b");
-            txt.Attributes.Add("data-role", "datebox");
-           txt.Attributes.Add("data-options", "{\"mode\": \"datebox\", \"pickPageButtonTheme\": \"e\", \"pickPageInputTheme\":\"e\", \"pickPageFlipButtonTheme\":\"a\", \"pickPageTheme\":\"e\" ,  \"useNewStyle\":true,  \"dateFormat\":\"" + GetDatePickerFormat(DateFormat) + "\""+  "}");
-         
+            txt.Attributes.Add("type", "date");
 
             txt.Attributes.Add("value", NewDateFormat);
-            //txt.Attributes.Add("data-date-format",DateFormat.ToLower());
-            txt.Attributes.Add("onkeydown ", "return DateFormat(this, event.keyCode);");           
+            if (Required)
+            {
+                txt.Attributes.Add("required", "required");
+            }
 
 
             if (FunctionObjectAfter != null && !FunctionObjectAfter.IsNull())
@@ -213,19 +207,10 @@ namespace MvcDynamicForms.Fields
             string IsHiddenStyle = "";
             string IsHighlightedStyle = "";
 
-            //if (_IsDisabled)
-            //{
-            //    txt.Attributes.Add("disabled", "disabled");
-            //}
-           txt.Attributes.Add("class", GetControlClass(Response));          
-                txt.Attributes.Add("data-prompt-position", "topLeft:15");
+            txt.Attributes.Add("class", Required ? "IsDate validate[required]" : "IsDate");
+            txt.Attributes.Add("data-prompt-position", "topLeft:15");
 
-                txt.Attributes.Add("style", "" + _ControlWidth.ToString() + "px" + ErrorStyle + ";" + IsHiddenStyle + ";" + IsHighlightedStyle);          
-            //if (ReadOnly)
-            //    {
-                
-            //    txt.Attributes.Add("disabled", "disabled");
-            //    }
+            txt.Attributes.Add("style", "width:" + _ControlWidth.ToString() + "px" + ErrorStyle + ";" + IsHiddenStyle + ";" + IsHighlightedStyle);
             if (ReadOnly || _IsDisabled)
                 {
                 var scriptReadOnlyText = new TagBuilder("script");
@@ -314,7 +299,7 @@ namespace MvcDynamicForms.Fields
                 switch (patternIn.ToString())
                 {
                     case "YYYY-MM-DD":
-                        Date = DateTime.Now.ToString("yyyy-mm-dd");
+                        Date = DateTime.Now.ToString("yyyy-MM-dd");
                         break;
                     case "MM-DD-YYYY":
                         Date = DateTime.Now.ToString("MM-DD-YYYY");

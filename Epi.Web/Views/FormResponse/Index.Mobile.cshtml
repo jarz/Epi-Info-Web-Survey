@@ -151,35 +151,9 @@ var pageId = $('#hidPageNumber').val();
             
             if (data.Status == 2) {
                 //$('#' + obj.id).closest("form").submit();
-                $(this).simpledialog2({
-                    'mode': 'blank',
-                    //'prompt': false,
-                    'forceInput': false,
-                    'headerText': 'Delete Record',
-                    'headerClose': true,
-                    'themeDialog': "b",
-                    
-
-                    //'animation':true,
-                   // 'click': function()
-                                    
-                    //'useModal': true,
-                    //'buttons': {
-                    //    'OK': {
-                    //        click: function () {
-                    //            $('#dialogoutput').text('OK');
-                    //            alert(test);
-                    //        }
-                    //    }
-
-                    //},
-
-                  // 'blankContent': "<div id='exitdialog' > alertlhd </div>"
-
-
-
-                   'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='ExitSurvey();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
-                });
+                ShowMobileDialog(
+                    'Delete Record',
+                    "<div id='exitdialog'><p id='simpletext'>Are you sure you want to delete this record?</p><p id='exitbtns' style='text-align:right;'><button type='button' id='simpleyes' class='login' onclick='ExitSurvey();'>Yes</button><button type='button' class='login' rel='close' id='simpleclose'>No</button></p></div>");
             }
             else
             {
@@ -191,27 +165,9 @@ var pageId = $('#hidPageNumber').val();
                 //alert("data.LastActiveUserId " + data.LastActiveUserId);
                 if (EditingDuration <= SessionTimeOut && loggedInUserId != data.LastActiveUserId) {
                     
-                    $(this).simpledialog2({'mode': 'blank',
-                        //'prompt': false,
-                        'forceInput': false,
-                        'headerText': 'Delete Mode',
-                        'headerClose': true,
-                        'themeDialog': "b",
-
-                        //'useModal': true,
-                        //'buttons': {
-                        //    'OK': {
-                        //        click: function () {
-                        //            $('#dialogoutput').text('OK');
-                        //            alert(test);
-                        //        }
-                        //    }
-
-                        //},
-
-
-                        'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">This record is being edited by another user.</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'><a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">OK</a></div></p>"
-                    });
+                    ShowMobileDialog(
+                        'Delete Mode',
+                        "<div id='exitdialog'><p id='simpletext'>This record is being edited by another user.</p><p id='exitbtns' style='text-align:right;'><button type='button' class='login' rel='close' id='simpleclose'>OK</button></p></div>");
                   
                 }
                 else {
@@ -239,24 +195,9 @@ var pageId = $('#hidPageNumber').val();
         var RID = $(this).val()
         $("#hidSelectedResponseId").val(RID);
           //alert( $("#hidSelectedResponseId").val() +"simo");
-        $(this).simpledialog({
-            'mode': 'blank',
-            'prompt': false,
-            'forceInput': false,
-            'useModal': true,
-            'buttons': {
-                'OK': {
-                    click: function () {
-                        $('#dialogoutput').text('OK');
-                        alert(test);
-                    }
-                }
-
-            },
-
-
-            'fullHTML': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='DeleteBranch();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
-        })
+        ShowMobileDialog(
+            'Delete Record',
+            "<div id='exitdialog'><p id='simpletext'>Are you sure you want to delete this record?</p><p id='exitbtns' style='text-align:right;'><button type='button' id='simpleyes' class='login' onclick='DeleteBranch();'>Yes</button><button type='button' class='login' rel='close' id='simpleclose'>No</button></p></div>");
 
 
     });
@@ -376,28 +317,9 @@ var pageId = $('#hidPageNumber').val();
                 // if time elapsed is less the   system timeout
               
                 if (EditingDuration <= SessionTimeOut && loggedInUserId != data.LastActiveUserId) {
-                    $(this).simpledialog2({
-                        'mode': 'blank',
-                        
-                        //'prompt': false,
-                        'forceInput': false,
-                        'headerText': 'Edit Record',
-                        'headerClose': true,
-                        'themeDialog': "b",
-                        //'useModal': true,
-                        //'buttons': {
-                        //    'OK': {
-                        //        click: function () {
-                        //            $('#dialogoutput').text('OK');
-                        //            alert(test);
-                        //        }
-                        //    }
-
-                        //},
-
-                        
-                       'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">This record is being edited by another user.</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'><a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">OK</a></div></p>"
-                    });
+                    ShowMobileDialog(
+                        'Edit Record',
+                        "<div id='exitdialog'><p id='simpletext'>This record is being edited by another user.</p><p id='exitbtns' style='text-align:right;'><button type='button' class='login' rel='close' id='simpleclose'>OK</button></p></div>");
                   
                 }
                 else {
@@ -464,28 +386,9 @@ var pageId = $('#hidPageNumber').val();
             {
                // $("#exitdialog").data('ResponseId', ResponseId)
               //  $("#exitdialog").dialog("open");
-                $(this).simpledialog2({
-                    'mode': 'blank',
-                   // 'prompt': false,
-                    'forceInput': false,
-                    'headerText': 'Delete Record',
-                    'headerClose': true,
-                    'themeDialog': "b",
-
-                    //'useModal': true,
-                    //'buttons': {
-                    //    'OK': {
-                    //        click: function () {
-                    //            $('#dialogoutput').text('OK');
-                    //            alert(test);
-                    //        }
-                    //    }
-
-                    //},
-
-
-                    'blankContent': "<div id=\"exitdialog\" title=\"Delete Record\" ><p id='simpletext' style=\"font-size:1.20em; font-weight:400;\">Are you sure you want to delete this record?</p><p style=\"font-size:1.20em; font-weight:300;\"></p><p><div align='right' id='exitbtns'> <a id='simpleyes' onclick ='ExitSurvey();'  class='login'  style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'>Yes</a>        <a class='login'   style='width:50px; padding:8px 5px !important; border: 1px solid #1f3b53 !important; background: #5c53ac !important; color:#fff !important; text-shadow: none !important;'rel='close'   id='simpleclose' \">No</a></div></p>"
-                })
+                ShowMobileDialog(
+                    'Delete Record',
+                    "<div id='exitdialog'><p id='simpletext'>Are you sure you want to delete this record?</p><p id='exitbtns' style='text-align:right;'><button type='button' id='simpleyes' class='login' onclick='ExitSurvey();'>Yes</button><button type='button' class='login' rel='close' id='simpleclose'>No</button></p></div>");
             }
             else{
 
@@ -526,7 +429,7 @@ var pageId = $('#hidPageNumber').val();
             {
 @*  <a  class="exitsurvey" onclick="GoOneLevelUp();"   title="Back">Cancel</a>*@
                 <div id="addnew">
-                    <button  type="submit"  name="Cancel"  value="@Model.CurrentPage" data-theme="backrecord" >
+                    <button type="submit" name="Cancel" value="@Model.CurrentPage">
                         Return to Form
                     </button>
                 </div>
@@ -541,7 +444,7 @@ var pageId = $('#hidPageNumber').val();
                         if (System.Configuration.ConfigurationManager.AppSettings["IsEWAVLiteIntegrationEnabled"].ToUpper() == "TRUE" && Model.FormInfoModel.EwavLiteToggleSwitch)
                         {
                             <div id="launchAnalyticsBtn">
-                                <button id="btnEwavLite" data-theme="defsearch" onclick="openEWAVLiteURL()" type="button">
+                                <button id="btnEwavLite" onclick="openEWAVLiteURL()" type="button">
                                     Launch Analytics
                                 </button>
                             </div>
@@ -593,7 +496,7 @@ var pageId = $('#hidPageNumber').val();
                         </div>
                     </div>
                     <div id="addnew" style="float:left; padding-right:20px">
-                        <button type="submit" name="AddNewFormId" value="@Model.FormInfoModel.FormId" data-theme="defrecord">
+                        <button type="submit" name="AddNewFormId" value="@Model.FormInfoModel.FormId">
                             Add New Record
                         </button>
                     </div>
@@ -603,7 +506,7 @@ var pageId = $('#hidPageNumber').val();
                        
 
                         <div id="editsettings" style="float:right">
-                            <button id="btnsearch" data-theme="defsearch" onclick="" type="button">
+                            <button id="btnsearch" onclick="" type="button">
                                 Search
                             </button>
                         </div>
@@ -635,9 +538,9 @@ var pageId = $('#hidPageNumber').val();
                                 @Html.DropDownListFor(m => m.SearchModel.SearchCol5, Model.SearchColumns5, string.Empty)
                                 @Html.TextBoxFor(m => m.SearchModel.Value5, string.Empty)
                             </div>
-                            <button type="button" data-theme="defbtn" name="Search">
+                            <button type="button" name="Search">
                                 Go</button>
-                            <button type="button" data-theme="defbtn" name="ResetSearch">
+                            <button type="button" name="ResetSearch">
                                 Reset</button>
                         </div>
                     }*@
@@ -646,7 +549,7 @@ var pageId = $('#hidPageNumber').val();
                         <div id="searchmsg" style="display: block;">
                             <h4 style="margin: 2px 0 20px 0; background: #ffdead; padding: 5px; color: #794800;">
                                 Only showing records matching your search criteria. &nbsp;&nbsp;&nbsp;
-                                <button type="button" data-theme="defbtnreset" name="ResetSearch" style="float: right;">
+                                <button type="button" name="ResetSearch" style="float: right;">
                                     Reset</button>
                                 <div style="clear: both;">
                                 </div>
@@ -655,7 +558,7 @@ var pageId = $('#hidPageNumber').val();
                     }*@
                     
                     @*<div id="tableSort" style="margin-top:15px;vertical-align: middle; margin-bottom: 20px; min-width: 300px;">
-                        <select id="columns" data-inline="true" data-theme="submit2" >
+                        <select id="columns">
                            
                             @foreach (var item in Model.Columns)
                             {
@@ -709,11 +612,11 @@ var pageId = $('#hidPageNumber').val();
                             @Html.Raw("<li class='mobilerow'>");
                                                                if (Model.ViewId == 0)
                                                                {                 
-                            @Html.Raw("<div class='mobilewrap'>" + "<div  class='mobilevalue' style='width:100%; text-align:right;'>" + "<button data-role='button' data-theme='submit2' data-inline='true' type='button' onclick ='CheckForConcurrency(this)' name='EditForm'  id='" + Model.ResponsesList[i].Column0 + "'value='" + Model.ResponsesList[i].Column0 + "'>Open</button> &nbsp;</div><div style='clear: both;'></div></div>");
+                            @Html.Raw("<div class='mobilewrap'><div class='mobilevalue' style='width:100%; text-align:right;'><button type='button' onclick='CheckForConcurrency(this)' name='EditForm' id='" + Model.ResponsesList[i].Column0 + "' value='" + Model.ResponsesList[i].Column0 + "'>Open</button> &nbsp;</div><div style='clear: both;'></div></div>");
                                                                }
                                                                else
                                                                { 
-                            @Html.Raw("<div class='mobilewrap'>" + "<div  class='mobilevalue' style='width:100%; text-align:right;'>" + "<button data-role='button' data-theme='submit2' data-inline='true' type='button' onclick ='CheckForConcurrency(this)'  name='EditForm'  id='" + Model.ResponsesList[i].Column0 + "'value='" + Model.ResponsesList[i].Column0 + "'>Open</button> &nbsp;</div><div style='clear: both;'></div></div>");
+                            @Html.Raw("<div class='mobilewrap'><div class='mobilevalue' style='width:100%; text-align:right;'><button type='button' onclick='CheckForConcurrency(this)' name='EditForm' id='" + Model.ResponsesList[i].Column0 + "' value='" + Model.ResponsesList[i].Column0 + "'>Open</button> &nbsp;</div><div style='clear: both;'></div></div>");
 
                                                                }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   
                             @Html.Raw("<div class='mobilewrap'><div class='mobileheader'>" + Model.Columns[0].Value + ":</div> <div class='mobilevalue'>" + Model.ResponsesList[i].Column1 + "</div><div style='clear: both;'></div></div>");

@@ -45,15 +45,6 @@
         "resolved": "3.5.0",
         "contentHash": "BDZEKd+PT3Zpsg44Lxq/iGpYThtb6dEQe4YKSKFCkKIgHwDs4AlKRPv8VsvDjYAn15qw16fiyk0+XEy41UOqig=="
       },
-      "jquery.mobile": {
-        "type": "Direct",
-        "requested": "[0.5.3, )",
-        "resolved": "0.5.3",
-        "contentHash": "efcqWOt4d71Sqbpk4oZ/phpTg8zKKws/mqNOnjzAhmpFhAuknZe7dstIKthOlzekTKZpi+V5Hi9HJzcXQDaKEA==",
-        "dependencies": {
-          "jquery": "1.6.0"
-        }
-      },
       "jQuery.UI.Combined": {
         "type": "Direct",
         "requested": "[1.8.12, )",

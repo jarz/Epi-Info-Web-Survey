@@ -236,12 +236,6 @@ function CCE_ProcessUnHideCommand(pCheckCodeList) {
 
                                         query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
                                         $(query).css("display", "block");
-                                        $(query).find('.ui-checkbox').addClass('u');
-                                        $(query).find('.ui-checkbox').removeClass('u');
-
-                                        $(query).find('.ui-checkbox').removeClass('ui-disabled');
-
-                                        $("input[type='checkbox']").checkboxradio("refresh");
                                     }
                                     else {
                                         query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
@@ -557,11 +551,7 @@ CCE_Context.prototype.setValue = function (pName, pValue, _dateformat, NumberSep
                     else// Mobile
                     {
                         if (cce_Symbol.Value != null && cce_Symbol.Value != "") {
-                            var DateNewValue = CCE_SystemDate(_dateformat, cce_Symbol.Value);
-                            $(Jquery).val(DateNewValue.toString());
-
-
-                            //$(Jquery).datepicker('setDate', DateNewValue);
+                            $(Jquery).val(CCE_NativeDateValue(_dateformat, cce_Symbol.Value));
                         } else {
                             $(Jquery).val("");
                         }
@@ -692,7 +682,7 @@ CCE_Context.prototype.setValue = function (pName, pValue, _dateformat, NumberSep
                     if (pValue) {
                         if (eval(document.getElementById("IsMobile"))) {
                             if (!IsHidden) {
-                                $(Jquery).prop('checked', true).checkboxradio('refresh');
+                                $(Jquery).prop('checked', true);
                             }
                             cce_Symbol.Value = true;
                         }
@@ -704,7 +694,7 @@ CCE_Context.prototype.setValue = function (pName, pValue, _dateformat, NumberSep
                     else {
                         if (eval(document.getElementById("IsMobile"))) {
                             if (!IsHidden) {
-                                $(Jquery).prop('checked', false).checkboxradio('refresh');
+                                $(Jquery).prop('checked', false);
                             }
                             cce_Symbol.Value = false;
                         }
@@ -726,8 +716,7 @@ CCE_Context.prototype.setValue = function (pName, pValue, _dateformat, NumberSep
                         var selector = "#" + FieldName + pValue + "";
 
 
-                        $(selector).prop("checked", true).checkboxradio("refresh");
-                        $("input[type='radio']").checkboxradio("refresh");
+                        $(selector).prop("checked", true);
 
                     } else {
                         var RadiofieldName = "." + FieldName;
@@ -1159,12 +1148,12 @@ function CCE_ProcessDisableCommand(pCheckCodeList) {
                 switch (symbol.Type) {
                     case "radiobutton":
                         Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                        $(Query).find('.ui-radio').addClass('ui-disabled');
+                        $(Query).find("input[type='radio']").prop('disabled', true);
                         break;
                     case "checkbox":
 
                         var checkboxcontrolId = '#mvcdynamicfield_' + pCheckCodeList[i];
-                        $(checkboxcontrolId).attr("disabled", true);
+                        $(checkboxcontrolId).prop("disabled", true);
                         $(Labelquery).css("color", "LightGray")
                         break;
                     case "codes":
@@ -1173,8 +1162,7 @@ function CCE_ProcessDisableCommand(pCheckCodeList) {
                     case "commentlegal":
                         //  $(query).selectmenu();
                         // $(query).selectmenu('disable');
-                        $(query).attr("disabled", "disabled");
-                        $(query + "_arrow_icon").css("background-color","lightgray")
+                        $(query).prop("disabled", true);
                         break;
                     // case "yesno":
                     //    //  $(query).selectmenu();
@@ -1187,19 +1175,15 @@ function CCE_ProcessDisableCommand(pCheckCodeList) {
                     case "label":
                         break;
                     case "datepicker":
-                        $(query).datebox('disable');
-                        break;
                     case "timepicker":
-                        $(query).datebox('disable');
-                        break;
                     case "relatebutton":
-                        $(query).button('disable');
+                        $(query).prop("disabled", true);
                         break;
                     //case "groupbox":
                     // break;
 
                     default:
-                        $(query).textinput('disable');
+                        $(query).prop("disabled", true);
                         break;
 
                 }
@@ -1288,11 +1272,11 @@ function CCE_ProcessEnableCommand(pCheckCodeList) {
                 switch (symbol.Type) {
                     case "radiobutton":
                         Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                        $(Query).find('.ui-radio').removeClass('ui-disabled');
+                        $(Query).find("input[type='radio']").prop('disabled', false);
                         break;
                     case "checkbox":
 
-                        $(query).checkboxradio('enable');
+                        $(query).prop('disabled', false);
                         $(Labelquery).css("color", "Black")
 
 
@@ -1303,8 +1287,7 @@ function CCE_ProcessEnableCommand(pCheckCodeList) {
                     case "commentlegal":
                         // $(query).selectmenu();
                         //$(query).selectmenu('enable');
-                        $(query).attr('disabled', false);
-                        $(query + "_arrow_icon").css("background-color", "gray")
+                        $(query).prop('disabled', false);
                         break;
                     //case "yesno":
                     //            // $(query).selectmenu();
@@ -1315,21 +1298,17 @@ function CCE_ProcessEnableCommand(pCheckCodeList) {
                     //             $(query).selectmenu('enable');
                     //             break;
                     case "datepicker":
-                        $(query).datebox('enable');
-                        break;
                     case "timepicker":
-                        $(query).datebox('enable');
-                        break;
                     case "groupbox":
 
                         break;
                     case "relatebutton":
-                        $(query).button('enable');
+                        $(query).prop('disabled', false);
                         break;
                     case "label":
                         break;
                     default:
-                        $(query).textinput('enable');
+                        $(query).prop('disabled', false);
                         break;
 
                 }
@@ -1504,23 +1483,9 @@ function CCE_ClearControlValue(pCheckCodeList) {
                     switch (cce_Symbol.Type) {
                         case "checkbox":
                             if (eval(document.getElementById("IsMobile"))) {
-                                var checkboxfield = controlId + "_fieldWrapper";
-                                // var IsDisabled = $(checkboxfield).find('ui-disabled');
-                                var IsDisabled = $(checkboxfield).hasClass('ui-disabled');
-                                if (!IsDisabled) {
-                                    if (!IsHidden) {
-                                        $(controlId).attr('checked', false).checkboxradio("refresh");
-                                    }
+                                if (!IsHidden) {
+                                    $(controlId).prop('checked', false);
                                 }
-                                else {
-                                    if (!IsHidden) {
-                                        $(controlId).attr('checked', false).checkboxradio("refresh");//1
-                                        $(checkboxfield).find('.ui-checkbox').removeClass('ui-disabled');//2
-                                        $(checkboxfield).find('.ui-checkbox').addClass('ui-disabled');//3 Keep them in this order
-                                    }
-                                }
-
-                                //     $('.ui-checkbox').removeClass('ui-disabled');
                             }
                             else {
                                 $(controlId).attr('checked', false);
@@ -1529,19 +1494,7 @@ function CCE_ClearControlValue(pCheckCodeList) {
                             break;
                         case "radiobutton":
                             if (eval(document.getElementById("IsMobile"))) {
-                                var Radiofield = controlId + "_fieldWrapper";
-                                var label = ".label" + FieldName;
-
-                                $(Radiofield).find(label).removeClass('ui-radio-on'); //1
-                                $(Radiofield).find(label).addClass('ui-radio-off'); //2
-
-                                $(Radiofield).find('.ui-icon-radio-on').addClass('RadioTemp'); //1
-                                $(Radiofield).find('.ui-icon-radio-on').removeClass('ui-icon-radio-on'); //2
-                                $(Radiofield).find('.RadioTemp').addClass('ui-icon-radio-off'); //3
-                                $(Radiofield).find('.ui-icon-radio-off').removeClass('RadioTemp'); //4 keep them in this order
-                                
-                                $("." + FieldName).removeAttr("checked");
-                                $("input[type='radio']").checkboxradio("refresh");
+                                $("." + FieldName).prop("checked", false);
                                 $(controlId).val('');
                             }
                             else {
@@ -1846,6 +1799,18 @@ function GetDateOpject(DateFormat, DateValue) {
     var splitChar = '';
     if (DateValue != '' && DateValue != null) {
         DateValue = DateValue.toString();
+        var isoDate = /^(\d{4})-(\d{2})-(\d{2})$/.exec(DateValue);
+        if (isoDate) {
+            var year = Number(isoDate[1]);
+            var month = Number(isoDate[2]);
+            var day = Number(isoDate[3]);
+            var nativeDate = new Date(year, month - 1, day);
+            return nativeDate.getFullYear() === year
+                && nativeDate.getMonth() === month - 1
+                && nativeDate.getDate() === day
+                ? nativeDate
+                : new Date(NaN);
+        }
         if (DateValue.indexOf("-") != -1) {
             splitChar = '-';
         }
@@ -1972,37 +1937,16 @@ function CCE_Days(pValue1, pValue2) {
 }
 /////////////////Simple  Dialogbox //////////////////////
 function CCE_ContextOpenMobileSimpleDialogBox(Title, Prompt, id) {
-    var passcode1 = '@Model.PassCode';
-
-    $('#' + id).simpledialog2({
-        'mode': 'blank',
-        'headerText': Title,
-        'headerClose': true,
-        //'dialogAllow': true,
-        //'useDialogForceTrue': true,
-        //'useDialogForceFalse': false,
-        'prompt': Title,
-        'forceInput': false,
-        'useModal': true,
-        'buttons': {
-            'OK': {
-                click: function () {
-                    $('#dialogoutput').text('OK');
-                }
-            }
-
-        },
-
-        'blankContent': "<div id='SimpleDialogBox' title='" + Title + "'><p><label id='SimpleDialogBoxPrempt'>" + Prompt + "</label></p><p style='text-align:right;'><button  id='SimpleDialogBoxButton' type='button' style='width:100%;'onclick='CCE_CloseMobileSimpleDialogBox(" + id + ");'>OK</button></p></div>"
-    })
-
-
+    var $dialog = ShowMobileDialog(
+        Title.toString(),
+        '<p><label id="SimpleDialogBoxPrempt"></label></p><p style="text-align:right;"><button id="SimpleDialogBoxButton" class="login" type="button">OK</button></p>',
+        { id: 'SimpleDialogBox' });
+    $dialog.find('#SimpleDialogBoxPrempt').text(Prompt.toString());
+    $dialog.find('#SimpleDialogBoxButton').on('click', CCE_CloseSimpleDialogBox);
 }
 
 function CCE_CloseMobileSimpleDialogBox(id) {
-
-    $('#' + id).simpledialog2('close');
-
+    CCE_CloseSimpleDialogBox();
 }
 
 function CCE_Substring(pValue1, pValue2, pValue3) {
@@ -2040,6 +1984,23 @@ function CCE_Substring(pValue1, pValue2, pValue3) {
 
 function CCE_Truncate(pValue) {
     return pValue | 0; // bitwise operators convert operands to 32-bit integers
+}
+
+function CCE_NativeDateValue(dateformat, value) {
+    if (value === null || value === "") {
+        return "";
+    }
+
+    var date = isValidDate(value) ? value : GetDateOpject(dateformat, value);
+    if (!isValidDate(date) || isNaN(date.getTime())) {
+        return "";
+    }
+
+    var month = date.getMonth() + 1;
+    var day = date.getDate();
+    return date.getFullYear() + "-"
+        + (month < 10 ? "0" : "") + month + "-"
+        + (day < 10 ? "0" : "") + day;
 }
 
 function CCE_SystemDate(dateformat, DateValue) { 
@@ -2426,10 +2387,15 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
 
     var dialogType = CCE_GetDialogType(MaskOpt);
     var timeInput = $('#DialogBoxTimeInput');
+    var dateInput = $('#DialogBoxDateInput');
+    var useNativeDate = dialogType === "Date"
+        && dateInput.length > 0
+        && !!document.getElementById("IsMobile");
     var useNativeTime = dialogType === "Time" && timeInput.length > 0;
+    dateInput.val('').toggle(useNativeDate);
     timeInput.val('').toggle(useNativeTime);
 
-    if (CCE_GetMaskedPattern(MaskOpt.toLocaleString()).toString() != "") {
+    if (!useNativeDate && !useNativeTime && CCE_GetMaskedPattern(MaskOpt.toLocaleString()).toString() != "") {
         $('#DialogBoxInput').mask(CCE_GetMaskedPattern(MaskOpt.toLocaleString()).toString());
     }
 
@@ -2437,13 +2403,15 @@ function CCE_ContextOpenDialogBox(Title, MaskOpt, Identifier, Prompt) {
         $('#DialogBoxOkButton').hide();
         $('#DialogBoxCancelButton').hide();
         $('#DialogBoxInput').hide();
+        dateInput.hide();
+        timeInput.hide();
         $('#YesButton').show();
         $('#NoButton').show();
     }
     else {
         $('#DialogBoxOkButton').show();
         $('#DialogBoxCancelButton').show();
-        $('#DialogBoxInput').toggle(!useNativeTime);
+        $('#DialogBoxInput').toggle(!useNativeTime && !useNativeDate);
         $('#YesButton').hide();
         $('#NoButton').hide();
     }
@@ -2458,6 +2426,10 @@ function CCE_DialogBoxOkButton_Click() {
     var FieldName = '#mvcdynamicfield_' + $('#DialogBoxHiddenField').val().toString();
     var value = $('#DialogBoxInput').val();
     var timeInput = $('#DialogBoxTimeInput');
+    var dateInput = $('#DialogBoxDateInput');
+    if ($('#DialogBoxType').val() === "Date" && dateInput.is(':visible')) {
+        value = dateInput.val();
+    }
     if ($('#DialogBoxType').val() === "Time" && timeInput.length) {
         value = timeInput.val();
         // Native inputs can omit zero seconds; the survey time format includes them.
@@ -2467,6 +2439,7 @@ function CCE_DialogBoxOkButton_Click() {
     $('#DialogBoxInput').val('');
     $('#DialogBox').uiDialog("close");
     $('#DialogBoxInput').datepicker("hide");
+    dateInput.val('').hide();
     $('#ui-timepicker-div').hide();
 }
 
@@ -2475,6 +2448,10 @@ function CCE_CloseDialogBox() {
 }
 
 function CCE_GetDateTimePicker() {
+    if (document.getElementById("IsMobile")) {
+        return;
+    }
+
     if ($('#DialogBoxType').val() == "Time") {
         $('#DialogBoxInput').timepicker({ showSecond: true, timeFormat: 'hh:mm:ss' });
     }
@@ -2688,36 +2665,26 @@ function CCE_ProcessEnableAllControls(List) {
                     switch (symbol.Type) {
                         case "radiobutton":
                             Query = '#mvcdynamicfield_' + pCheckCodeList[i] + "_fieldWrapper";
-                            $(Query).find('.ui-radio').removeClass('ui-disabled');
+                            $(Query).find("input[type='radio']").prop('disabled', false);
                             break;
                         case "checkbox":
 
-                            $(query).checkboxradio('enable');
+                            $(query).prop('disabled', false);
                             $(Labelquery).css("color", "Black")
                             break;
                         case "legalvalues":
-                            $(query).selectmenu();
-                            $(query).selectmenu('enable');
-                            break;
                         case "yesno":
-                            $(query).selectmenu();
-                            $(query).selectmenu('enable');
-                            break;
                         case "codes":
                         case "commentlegal":
-                            $(query).selectmenu();
-                            $(query).selectmenu('enable');
+                            $(query).prop('disabled', false);
                             break;
                         case "datepicker":
-
-                            $(query).datebox('enable');
-                            break;
                         case "timepicker":
-                            $(query).datebox('enable');
+                            $(query).prop('disabled', false);
                             break;
 
                         default:
-                            $(query).textinput('enable');
+                            $(query).prop('disabled', false);
                             break;
 
                     }

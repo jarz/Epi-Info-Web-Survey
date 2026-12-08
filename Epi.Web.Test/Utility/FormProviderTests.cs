@@ -9,7 +9,7 @@ using NUnit.Framework;
 namespace Epi.Web.MVC.Test.Utility
 {
     /// <summary>
-    /// Server-rendered survey markup that the browser assets (jQuery Mobile, jQuery validationEngine) depend on.
+    /// Server-rendered survey markup used by the mobile controls and browser validation assets.
     /// </summary>
     [TestFixture]
     public class FormProviderTests
@@ -105,16 +105,56 @@ namespace Epi.Web.MVC.Test.Utility
         }
 
         [Test]
-        public void Mobile_Html_Uses_jQuery_Mobile_Attributes()
+        public void Mobile_Html_Uses_Native_Markup_Without_jQuery_Mobile_Attributes()
         {
             Form form = BuildForm(true);
 
             string html = form.RenderHtml();
 
             Assert.That(html, Does.Contain("class=\"MvcDynamicMobileForm\""));
-            Assert.That(html, Does.Contain("data-role=\"fieldcontain\""));
-            Assert.That(html, Does.Contain("data-ajax=\"false\""));
+            Assert.That(html, Does.Not.Contain("data-role="));
+            Assert.That(html, Does.Not.Contain("data-ajax="));
             Assert.That(html, Does.Contain("width:auto;height:auto;"));
+        }
+
+        [Test]
+        public void Mobile_Date_And_Time_Fields_Render_Native_Required_Controls()
+        {
+            var date = new MobileDatePicker
+            {
+                Key = "date",
+                Prompt = "Date",
+                Required = true,
+                Response = "2024-06-07"
+            };
+            var time = new MobileTimePicker
+            {
+                Key = "time",
+                Prompt = "Time",
+                Required = true,
+                Value = "09:12:34"
+            };
+
+            string dateHtml = date.RenderHtml();
+            string timeHtml = time.RenderHtml();
+
+            Assert.That(dateHtml, Does.Contain("type=\"date\""));
+            Assert.That(dateHtml, Does.Contain("value=\"2024-06-07\""));
+            Assert.That(dateHtml, Does.Contain("required=\"required\""));
+            Assert.That(timeHtml, Does.Contain("type=\"time\""));
+            Assert.That(timeHtml, Does.Contain("step=\"1\""));
+            Assert.That(timeHtml, Does.Contain("value=\"09:12:34\""));
+            Assert.That(timeHtml, Does.Contain("required=\"required\""));
+
+            var systemDate = new MobileDatePicker
+            {
+                Key = "systemDate",
+                Prompt = "System date",
+                Response = "SYSTEMDATE"
+            };
+            string systemDateHtml = systemDate.RenderHtml();
+
+            Assert.That(systemDateHtml, Does.Contain("value=\"" + DateTime.Now.ToString("yyyy-MM-dd") + "\""));
         }
     }
 }

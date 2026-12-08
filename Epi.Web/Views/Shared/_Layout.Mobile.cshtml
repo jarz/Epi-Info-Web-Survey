@@ -5,8 +5,6 @@
      
         <meta name="viewport" content="width=device-width,initial-scale=1" />
        
-        <link href="@Url.Content("~/Content/jquery.mobile-1.1.1.css")" rel="stylesheet" type="text/css" />
-        <link href="@Url.Content("~/Content/jquery.mobile.structure-1.1.1.css")" rel="stylesheet" type="text/css" />
         <link rel="stylesheet" href="@Url.Content("~/Content/Site.Mobile.css")" />
         <link href="@Url.Content("~/Content/css/MobilePage.css")" rel="Stylesheet" type="text/css" />
         <link href="@Url.Content("~/Content/css/validationEngine.jquery.Mobile.css")" rel="stylesheet" type="text/css" />
@@ -24,6 +22,7 @@
         <script src="@Url.Content("~/Scripts/jquery-1.7.1.js")" type="text/javascript"></script>
         <script src="@Url.Content("~/Scripts/jquery-ui-1.8.16.custom.min.js")" type="text/javascript"></script>
         <script type="text/javascript">jQuery.fn.uiDialog = jQuery.fn.dialog;</script>
+        <script src="@Url.Content("~/Scripts/mobile-dialogs.js")" type="text/javascript"></script>
         <script src="@Url.Content("~/Scripts/jquery.validationEngine.js")" type="text/javascript"></script>
         <script src="@Url.Content("~/Scripts/jquery.validationEngine-en.js")" type="text/javascript"></script> 
         <script src="@Url.Content("~/Scripts/jquery.numeric.js")" type="text/javascript"></script>
@@ -34,20 +33,6 @@
         <script src="@Url.Content("~/Scripts/jquery.PreventEnter.js")" type="text/javascript"></script>
         <script src="@Url.Content("~/Scripts/jquery-ui-sliderAccess.js")" type="text/javascript"></script>
         <script type="text/javascript" src="@Url.Content("~/Scripts/jquery.tools.min.js")"></script>
-        <script type="text/javascript">
-            $(document).bind("mobileinit", function() {
-                // As of Beta 2, jQuery Mobile's Ajax navigation does not work in all cases (e.g.,
-                // when navigating from a mobile to a non-mobile page), hence disabling it.
-                $.mobile.ajaxEnabled =false;
-            });
-        </script>
-         <script src="@Url.Content("~/Scripts/jquery.mobile-1.1.1.js")" type="text/javascript"></script>
-         <script src="@Url.Content("~/Scripts/jquery.mobile.datebox-1.0.1.js")" type="text/javascript"></script>
-         <link href="@Url.Content("~/Content/css/jquery.mobile.datebox-1.0.1.css")" rel="stylesheet" type="text/css" />
-         <link href= "@Url.Content("~/Content/css/jquery.mobile.simpledialog.min.css")" rel="stylesheet" type="text/css" />
-         <script src= "@Url.Content("~/Scripts/jquery.mobile.simpledialog.min.js")" type="text/javascript"></script>
-        <script src="@Url.Content("~/Scripts/jquery.mobile.simpledialog2.min.js")" type="text/javascript"></script>
-
         @if (System.Configuration.ConfigurationManager.AppSettings["CUSTOM_THEME"] == "CLASSIC")
         {
             <link href="@Url.Content("~/Content/css/MobileEpiStyle.css")" rel="Stylesheet" type="text/css" />
@@ -55,9 +40,8 @@
         else
         {
             <link href="@Url.Content("~/Content/css/mobile-epistyle-blue.css")" rel="Stylesheet" type="text/css" />
-
-
         }
+        <link href="@Url.Content("~/Content/css/mobile-native.css")" rel="stylesheet" type="text/css" />
  
     <script type="text/javascript">
 
@@ -129,30 +113,17 @@
     
     </head> 
 
-<body> 
+<body class="native-mobile @(System.Configuration.ConfigurationManager.AppSettings["CUSTOM_THEME"] == "CLASSIC" ? "epi-classic" : "epi-blue")">
 
-    <div  data-role="page" data-theme="c">
-        <div id="container">
+    <div id="container">
            @* @Html.Partial("_ViewSwitcher")*@
 
-       @* <div data-role="header">
-            <h1>@ViewBag.Title</h1>
-        </div>*@
-            
-        <div data-role="content" style="padding:0px !important;">
-        
-
-                   
+        <main id="mobile-content">
             @RenderSection("featured", false)
-
-            
-
             @RenderBody()		
-        </div>
+        </main>
         @Html.Partial("FooterPartial")
-        </div>
     </div>
-     
-        <input type="hidden" name="IsMobile" id="IsMobile"/>
+    <input type="hidden" name="IsMobile" id="IsMobile" value="true" />
 </body>
 </html>
