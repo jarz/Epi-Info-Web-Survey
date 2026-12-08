@@ -36,7 +36,7 @@
 
     function Submit() {
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
     function AddNewChild(ViewId) {
@@ -46,7 +46,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
     function DoNotSave() {
@@ -57,7 +57,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
     }
     function Continue() {
         //debugger;
@@ -68,7 +68,7 @@
         pageNumber = '@Model.Form.CurrentPage';
         actionUrlC = processUrl(presentUrl, 'ContinueUrl', pageNumber);
         $("#myform")[0].action = actionUrlC;
-        $("#myform").submit();
+        $("#myform").trigger('submit');
 
     }
 
@@ -82,7 +82,7 @@
         pageNumber = '@Model.Form.CurrentPage';
         actionUrlP = processUrl(presentUrl, 'PreviousUrl', pageNumber);
         $("#myform")[0].action = actionUrlP;
-        $("#myform").submit();
+        $("#myform").trigger('submit');
     }
 
     function OpenRelateNavigationDialog() {
@@ -170,7 +170,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
 
 
@@ -217,7 +217,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
 
@@ -228,7 +228,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
     $(document).ready(function () {
@@ -318,26 +318,26 @@
 
     $(document).ready(function () {
 
-        $('#formdisplay').live("click", function () {
+        $(document).on("click", "#formdisplay", function () {
             CCE_HasFormValuesChanged();
 
         })
-        jQuery('a').click(function (event) {
+        jQuery('a').on('click', function (event) {
             CCE_HasFormValuesChanged();
         });
 
-        $('input').change(function () {
+        $('input').on('change', function () {
 
             CCE_HasFormValuesChanged();
         });
-        $('textarea').change(function () {
+        $('textarea').on('change', function () {
 
             CCE_HasFormValuesChanged();
         });
 
       //  $('.ui-btn-hidden').removeClass("ui-btn-hidden");
 
-        $("#send").click(function () {
+        $("#send").on('click', function () {
 
             var emailAddress = $("#email").val();
             var confirmemail = $("#confirmemail").val();
@@ -352,7 +352,7 @@
             EmailSubject = "H";//ReplaceString(EmailSubject);
             if (ValidateEmail(emailAddress) && ValidateEmail(confirmemail)) {
                // alert();
-                if ($.trim(emailAddress.toLowerCase()) == $.trim(confirmemail.toLowerCase())) {
+                if (emailAddress.toLowerCase().trim() == confirmemail.toLowerCase().trim()) {
                     //Call notify function to send notification
                     NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
                     //close the modal popup after processing
@@ -373,7 +373,7 @@
 
 
         /*Open the modal popup on link click*/
-        $('#copy').click(function () {
+        $('#copy').on('click', function () {
             $("#dialog").uiDialog("open");
             // $('#url').val(GetRedirectionUrl());
             $('#url').val('@Model.Form.RedirectURL');
@@ -443,7 +443,7 @@
         //url to post for email to be sent
         var postUrl = '@Url.Action("Notify","Post")';
         if (ValidateEmail(emailAddress) && ValidateEmail(confirmemail)) {
-            if ($.trim(emailAddress.toLowerCase()) == $.trim(confirmemail.toLowerCase())) {
+            if (emailAddress.toLowerCase().trim() == confirmemail.toLowerCase().trim()) {
                 //Call notify function to send notification
                 NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
                 //close the modal popup after processing
@@ -496,7 +496,7 @@
         //detach the validation engine as we don't want to validate data on save button click
         $('#myform').validationEngine('detach');
         //posting the form
-        $('#myform').submit();
+        $('#myform').trigger('submit');
         // return false;
 
     }
@@ -510,15 +510,7 @@
     }
     // save button dialog
 
-    $(document).delegate('#Savebutton1', 'click', function () {
-
-
-
-    });
-
-
-
-    $(document).delegate('#Savebutton2', 'click', function () {
+    $(document).on('click', '#Savebutton2', function () {
 
         var passcode1 = '@Model.Form.PassCode';
         var Subject = "Link for Survey: " + '@Model.Form.SurveyInfo.SurveyName';
@@ -534,7 +526,7 @@
 
 
 
-    $(document).delegate('#close', 'click', function () {
+    $(document).on('click', '#close', function () {
 
         ShowMobileDialog(
             'Exit Survey',

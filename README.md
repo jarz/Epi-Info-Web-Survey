@@ -53,10 +53,13 @@ incorporates the security fixes in the
 some datepicker and position input handling; existing stored report gadgets
 have not all been tested. The isolated report route passed the hosted synthetic
 report smoke in MVC and integrated modes: the C3 chart, WordCloud, dialog,
-Bootstrap tooltip ownership and zero jQuery Migrate warnings. jQuery 3.8.0 is
-selected because the current jQuery UI distribution requires jQuery below
-4.0.0; this does not modernize the separate survey/mobile layouts, which still
-use jQuery 1.7.1.
+Bootstrap tooltip ownership and zero jQuery Migrate warnings. The desktop and
+mobile survey layouts now use the same local jQuery 3.8.0, Migrate 3.6.0 and
+jQuery UI 1.13.3 assets. The mobile MVC views remain separate and retain their
+native date/time controls and dialogs; the offline Edge smoke and hosted
+synthetic survey flow cover autocomplete, dialog behavior and response entry.
+jQuery 3.8.0 is selected because the current jQuery UI distribution requires
+jQuery below 4.0.0.
 The UI 1.14 line removes IE support and disables legacy widget compatibility
 by default, so it is deferred. Asset restoration removes only unmodified
 obsolete jQuery and jQuery UI report assets; modified copies stop restoration
