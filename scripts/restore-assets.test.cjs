@@ -12,6 +12,16 @@ function fixture() {
     const scripts = path.join(root, 'scripts');
     fs.mkdirSync(scripts);
     fs.copyFileSync(path.join(__dirname, 'restore-assets.cjs'), path.join(scripts, 'restore-assets.cjs'));
+    for (const relativePath of [
+        'scripts/vendor/jquery.validationEngine-3.0.0.js',
+        'Epi.Web/Scripts/jquery.maskedinput-1.3.js',
+        'Epi.Web/Scripts/jquery-ui-timepicker-addon.js'
+    ]) {
+        const source = path.resolve(__dirname, '..', relativePath);
+        const destination = path.join(root, relativePath);
+        fs.mkdirSync(path.dirname(destination), { recursive: true });
+        fs.copyFileSync(source, destination);
+    }
     fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
         dependencies: {
             bootstrap: '4.6.2',
@@ -75,6 +85,13 @@ test('restores pinned assets, patches D3 and preserves WordCloud defaults', () =
             ['jquery-migrate', 'dist/jquery-migrate.js', 'Epi.Web/Scripts/jquery-migrate-3.6.0.js'],
             ['jquery-migrate', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-migrate-LICENSE.txt'],
             ['jquery-ui-dist', 'jquery-ui.js', 'Epi.Web/Scripts/jquery-ui-report-1.13.3.js'],
+            ['jquery-ui-dist', 'jquery-ui.min.css', 'Epi.Web/Content/css/jquery-ui-manager/jquery-ui.min.css'],
+            ['jquery-ui-dist', 'images/ui-icons_444444_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_444444_256x240.png'],
+            ['jquery-ui-dist', 'images/ui-icons_555555_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_555555_256x240.png'],
+            ['jquery-ui-dist', 'images/ui-icons_777620_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_777620_256x240.png'],
+            ['jquery-ui-dist', 'images/ui-icons_777777_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_777777_256x240.png'],
+            ['jquery-ui-dist', 'images/ui-icons_cc0000_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_cc0000_256x240.png'],
+            ['jquery-ui-dist', 'images/ui-icons_ffffff_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_ffffff_256x240.png'],
             ['jquery-ui-dist', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-ui-report-LICENSE.txt'],
             ['wordcloud', 'src/wordcloud2.js', 'Epi.Web/Scripts/wordcloud2.js'],
             ['wordcloud', 'LICENSE', 'Epi.Web/Content/css/wordcloud-LICENSE.txt'],
@@ -115,6 +132,63 @@ test('restores pinned assets, patches D3 and preserves WordCloud defaults', () =
                 assert.deepEqual(restored, original);
             }
         }
+
+        const managerValidation = fs.readFileSync(
+            path.join(root, 'Epi.Web/Scripts/jquery.validationEngine-manager-3.0.0.js'),
+            'utf8'
+        );
+        assert.match(managerValidation, /Inline Form Validation Engine 3\.0\.0/);
+        assert.match(managerValidation, /function trimString\(value\)/);
+        assert.doesNotMatch(managerValidation, /\$\.trim\(|\.bind\s*\(|\.(?:focus|submit)\s*\(\s*\)/);
+
+        const managerMask = fs.readFileSync(
+            path.join(root, 'Epi.Web/Scripts/jquery.maskedinput-manager-1.3.js'),
+            'utf8'
+        );
+        assert.match(managerMask, /\$\.browser && \$\.browser\.msie/);
+        assert.doesNotMatch(managerMask, /\.bind\s*\(|input\.change\s*\(/);
+
+        const managerTimepicker = fs.readFileSync(
+            path.join(root, 'Epi.Web/Scripts/jquery-ui-timepicker-addon-manager.js'),
+            'utf8'
+        );
+        assert.doesNotMatch(managerTimepicker, /\$\.isFunction|\$\.trim\(|\.bind\s*\(|\.change\s*\(|\.click\s*\(\s*\)/);
+
+        for (const source of [managerValidation, managerMask, managerTimepicker]) {
+            assert.doesNotMatch(source, /[ \t]+\r?$/m);
+            assert.doesNotMatch(source, /^ +\t/m);
+            assert.match(source, /\n$/);
+        }
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('rejects a modified pinned ValidationEngine source before copying assets', () => {
+    const root = fixture();
+    try {
+        for (const [name, version] of [
+            ['bootstrap', '4.6.2'],
+            ['c3', '0.7.15'],
+            ['d3', '5.8.2'],
+            ['jquery', '3.8.0'],
+            ['jquery-ui-dist', '1.13.3'],
+            ['wordcloud', '1.1.1']
+        ]) {
+            writePackage(root, name, version);
+        }
+        const d3 = path.join(root, 'node_modules', 'd3', 'dist', 'd3.min.js');
+        fs.mkdirSync(path.dirname(d3), { recursive: true });
+        fs.writeFileSync(d3, String.raw`var decimal="\\d*\\.?\\d+";var percent="\\d*\\.?\\d+";`);
+        fs.appendFileSync(
+            path.join(root, 'scripts/vendor/jquery.validationEngine-3.0.0.js'),
+            '\n// modified source\n'
+        );
+
+        const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
+        assert.notEqual(result.status, 0);
+        assert.match(String(result.stderr), /vendored ValidationEngine 3\.0\.0 source is modified/);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -133,7 +207,7 @@ test('rejects stale SheetJS before copying assets', () => {
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect xlsx version: expected 0\.20\.3, found 0\.18\.5/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -167,7 +241,7 @@ test('rejects an unexpected D3 parser layout instead of copying it unchanged', (
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /expected two vulnerable patterns/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
         const existing = path.join(root, 'Epi.Web', 'Scripts', 'd3-5.8.2.min.js');
         fs.mkdirSync(path.dirname(existing), { recursive: true });
         fs.writeFileSync(existing, 'previously generated content');
@@ -197,7 +271,7 @@ test('rejects a stale Bootstrap installation before copying assets', () => {
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect bootstrap version: expected 4\.6\.2, found 4\.2\.1/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -213,7 +287,7 @@ test('rejects missing report jQuery UI before copying assets', () => {
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /jquery-ui-dist/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -230,7 +304,7 @@ test('rejects a stale report jQuery UI installation before copying assets', () =
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect jquery-ui-dist version: expected 1\.13\.3, found 1\.12\.1/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -247,7 +321,7 @@ test('rejects a stale report jQuery installation before copying assets', () => {
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect jquery version: expected 3\.8\.0, found 1\.12\.4/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -265,7 +339,7 @@ test('rejects a stale jQuery Migrate installation before copying assets', () => 
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect jquery-migrate version: expected 3\.6\.0, found 3\.4\.0/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -403,7 +477,7 @@ test('rejects a stale D3 installation before copying assets', () => {
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect d3 version: expected 5\.8\.2, found 5\.16\.0/);
-        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web/Scripts/bootstrapV4.min.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }

@@ -424,7 +424,7 @@
         if ($('#ExistingSurvey_Hidden').val() == 'True')
         {
 
-            $('#ExistingSurvey').attr('checked', 'checked');
+            $('#ExistingSurvey').prop('checked', true);
             $('#SurveyIdDiv').show();
 
         }
@@ -887,9 +887,9 @@
                 var AllowUpdate = window.SurveyDataSet.SourceTables[i].AllowUpdate;
 
                 if (AllowUpdate) {
-                    $('input[id=AllowUpdate]').attr('checked', true);
+                    $('input[id=AllowUpdate]').prop('checked', true);
                 } else {
-                    $('input[id=AllowUpdate]').attr('checked', false);
+                    $('input[id=AllowUpdate]').prop('checked', false);
                 }
 
 
@@ -917,7 +917,7 @@
 
 
                  var json = window.SurveyDataSet.SourceTables[i].TableXml;
-                 var obj = $.parseJSON(json);
+                 var obj = JSON.parse(json);
                         var col = [];
                         for (var i = 0; i < obj.length; i++) {
                             for (var key in obj[i]) {
@@ -928,8 +928,6 @@
                         }
                        //var jsonObject = JSON.stringify(json);
                        var FileName =DataSet;
-                       var Headder = $.parseJSON(col);
-
                        exportCSVFile(col, obj, FileName);
 
 
@@ -1196,10 +1194,10 @@
 
          if (HeadderOnly)
          {
-             var Headder = $.parseJSON($('#JsonHeadder').val());
+             var Headder = JSON.parse($('#JsonHeadder').val());
            // alert(Headder)
              if (Headder) {
-                 var obj = $.parseJSON(JSON.stringify(Headder));
+                 var obj = JSON.parse(JSON.stringify(Headder));
                  exportCSVFileHeadder("", obj, FileName)
                  return;
              } else {
@@ -1248,7 +1246,7 @@
                   $('#DownloadError').text('');
 
                   var FileName = $('#' + FileName1).val();
-                  var Headder = $.parseJSON($('#JsonHeadder').val());
+                  var Headder = JSON.parse($('#JsonHeadder').val());
 
                   await  exportCSVFile(Headder, finalObj, FileName);
       
@@ -1288,7 +1286,7 @@
 
                  if (JSON.stringify(data) != 'false') {
 
-                     obj = $.parseJSON(data);
+                     obj = JSON.parse(data);
 
                  }
                  else {

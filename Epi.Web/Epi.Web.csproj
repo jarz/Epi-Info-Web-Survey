@@ -232,6 +232,13 @@
     <Content Include="Content\css\jquery-report-LICENSE.txt" />
     <Content Include="Content\css\jquery-migrate-LICENSE.txt" />
     <Content Include="Content\css\jquery-ui-report-LICENSE.txt" />
+    <Content Include="Content\css\jquery-ui-manager\jquery-ui.min.css" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_444444_256x240.png" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_555555_256x240.png" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_777620_256x240.png" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_777777_256x240.png" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_cc0000_256x240.png" />
+    <Content Include="Content\css\jquery-ui-manager\images\ui-icons_ffffff_256x240.png" />
     <Content Include="Content\css\wordcloud-LICENSE.txt" />
     <Content Include="Content\css\xlsx-LICENSE.txt" />
     <Content Include="Content\css\demos.css" />
@@ -441,6 +448,10 @@
     <Content Include="Scripts\jquery-report-3.8.0.js" />
     <Content Include="Scripts\jquery-migrate-3.6.0.js" />
     <Content Include="Scripts\jquery-ui-report-1.13.3.js" />
+    <Content Include="Scripts\jquery.validationEngine-manager-3.0.0.js" />
+    <Content Include="Scripts\jquery.validationEngine-manager-compat.js" />
+    <Content Include="Scripts\jquery.maskedinput-manager-1.3.js" />
+    <Content Include="Scripts\jquery-ui-timepicker-addon-manager.js" />
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
     <Content Include="fonts\glyphicons-halflings-regular.ttf" />
@@ -642,6 +653,7 @@
   </PropertyGroup>
   <Target Name="EnsureFrontendAssets" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('Content\css\bootstrap.min.css') Or !Exists('Scripts\bootstrapV4.min.js') Or !Exists('Content\css\bootstrap-LICENSE.txt') Or !Exists('Content\css\c3.min.css') Or !Exists('Scripts\c3.min.js') Or !Exists('Content\css\c3-LICENSE.txt') Or !Exists('Scripts\d3-5.8.2.min.js') Or !Exists('Content\css\d3-LICENSE.txt') Or !Exists('Scripts\jquery-report-3.8.0.js') Or !Exists('Scripts\jquery-migrate-3.6.0.js') Or !Exists('Scripts\jquery-ui-report-1.13.3.js') Or !Exists('Content\css\jquery-report-LICENSE.txt') Or !Exists('Content\css\jquery-migrate-LICENSE.txt') Or !Exists('Content\css\jquery-ui-report-LICENSE.txt') Or !Exists('Scripts\wordcloud2.js') Or !Exists('Content\css\wordcloud-LICENSE.txt') Or !Exists('Scripts\xlsx-0.20.3.full.min.js') Or !Exists('Content\css\xlsx-LICENSE.txt')" Text="Restore frontend assets with npm ci --ignore-scripts and npm run assets:restore from the repository root before building." />
+    <Error Condition="!Exists('Content\css\jquery-ui-manager\jquery-ui.min.css') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_444444_256x240.png') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_555555_256x240.png') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_777620_256x240.png') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_777777_256x240.png') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_cc0000_256x240.png') Or !Exists('Content\css\jquery-ui-manager\images\ui-icons_ffffff_256x240.png') Or !Exists('Scripts\jquery.validationEngine-manager-3.0.0.js') Or !Exists('Scripts\jquery.validationEngine-manager-compat.js') Or !Exists('Scripts\jquery.maskedinput-manager-1.3.js') Or !Exists('Scripts\jquery-ui-timepicker-addon-manager.js')" Text="Restore the Survey Manager frontend assets with npm run assets:restore from the repository root before building." />
     <GetFileHash Files="Content\css\bootstrap.min.css" Algorithm="SHA256">
       <Output TaskParameter="Items" ItemName="_BootstrapCssHash" />
     </GetFileHash>
@@ -670,6 +682,46 @@
       <Output TaskParameter="Items" ItemName="_SheetJsAssetHash" />
     </GetFileHash>
     <Error Condition="'%(_SheetJsAssetHash.FileHash)' != 'CC015130AA8521E7F088F88898EBA949CCDCBFB38DF0BD129B44B7273C3A6F41'" Text="The generated SheetJS asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\jquery-ui.min.css" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiCssHash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiCssHash.FileHash)' != '76AA6B04887EB0AC9045379249031770D39F3334F2C3F46B2AF1112299A46570'" Text="The generated Survey Manager jQuery UI stylesheet is stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_444444_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIcons444Hash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIcons444Hash.FileHash)' != '7D4B7E878161625BAE04A70A42900AF20B1780CB7421A2629FE5433E3E916B12'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_555555_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIcons555Hash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIcons555Hash.FileHash)' != '5F992EFFFF4100C7E775404C480BB4B7B876144F344707F8D563DB813B2B53C2'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_777620_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIcons777620Hash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIcons777620Hash.FileHash)' != '0334D95F192293133BFFF729D7D7493FA64D2C0FFE24B455A0000090D40E27F1'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_777777_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIcons777777Hash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIcons777777Hash.FileHash)' != 'C02C3896F621FF5EB3B211D29E9BBC30AD6148544AB7EB1E5B433B7C6DAA1BAF'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_cc0000_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIconsCc0000Hash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIconsCc0000Hash.FileHash)' != '78555FCB75EA44DEBB5EFE96DE20FC28CE290AD2B94CA26215E1C0434C54814E'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Content\css\jquery-ui-manager\images\ui-icons_ffffff_256x240.png" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerUiIconsWhiteHash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerUiIconsWhiteHash.FileHash)' != '8E0F2944C6B9F7C98884948F3C626D700F1BD6557B4B0922591F46A15DC688FE'" Text="The generated Survey Manager jQuery UI icons are stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\jquery.validationEngine-manager-3.0.0.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerValidationEngineHash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerValidationEngineHash.FileHash)' != 'ABCC58FD07649D4940072FCD737FE172F41D94FC715FFA8352639230665790B5'" Text="The generated Survey Manager ValidationEngine asset is stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\jquery.maskedinput-manager-1.3.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerMaskedInputHash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerMaskedInputHash.FileHash)' != '83D61CE0CBAC49CDF1453E75809C461E2C60F637E9C9FD4EEB4551C757A8ADBB'" Text="The generated Survey Manager masked-input asset is stale or modified. Run npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\jquery-ui-timepicker-addon-manager.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_ManagerTimepickerHash" />
+    </GetFileHash>
+    <Error Condition="'%(_ManagerTimepickerHash.FileHash)' != 'D2077CCEDA714F60D693AAAD0C1EF64ABE8E806B6ECF7A9457EDF90E58ED4296'" Text="The generated Survey Manager timepicker asset is stale or modified. Run npm run assets:restore from the repository root." />
   </Target>
   <Import Project="$(MSBuildBinPath)\Microsoft.CSharp.targets" />
   <Import Project="$(VSToolsPath)\WebApplications\Microsoft.WebApplication.targets" Condition="'$(VSToolsPath)' != ''" />

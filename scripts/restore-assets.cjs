@@ -20,6 +20,13 @@ const assets = [
     ['jquery-migrate', 'dist/jquery-migrate.js', 'Epi.Web/Scripts/jquery-migrate-3.6.0.js'],
     ['jquery-migrate', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-migrate-LICENSE.txt'],
     ['jquery-ui-dist', 'jquery-ui.js', 'Epi.Web/Scripts/jquery-ui-report-1.13.3.js'],
+    ['jquery-ui-dist', 'jquery-ui.min.css', 'Epi.Web/Content/css/jquery-ui-manager/jquery-ui.min.css'],
+    ['jquery-ui-dist', 'images/ui-icons_444444_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_444444_256x240.png'],
+    ['jquery-ui-dist', 'images/ui-icons_555555_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_555555_256x240.png'],
+    ['jquery-ui-dist', 'images/ui-icons_777620_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_777620_256x240.png'],
+    ['jquery-ui-dist', 'images/ui-icons_777777_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_777777_256x240.png'],
+    ['jquery-ui-dist', 'images/ui-icons_cc0000_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_cc0000_256x240.png'],
+    ['jquery-ui-dist', 'images/ui-icons_ffffff_256x240.png', 'Epi.Web/Content/css/jquery-ui-manager/images/ui-icons_ffffff_256x240.png'],
     ['jquery-ui-dist', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-ui-report-LICENSE.txt'],
     ['wordcloud', 'src/wordcloud2.js', 'Epi.Web/Scripts/wordcloud2.js'],
     ['wordcloud', 'LICENSE', 'Epi.Web/Content/css/wordcloud-LICENSE.txt'],
@@ -44,6 +51,113 @@ if (patternCount !== 2) {
 }
 // Apply the upstream ReDoS fix to the pinned D3 browser distribution.
 const patchedD3 = d3.split(vulnerableColorPattern).join(patchedColorPattern);
+
+function replaceExactly(source, search, replacement, expectedCount, description) {
+    const count = source.split(search).length - 1;
+    if (count !== expectedCount) {
+        throw new Error(`Unexpected ${description}: expected ${expectedCount} occurrence(s), found ${count}.`);
+    }
+    return source.split(search).join(replacement);
+}
+
+function normalizeGeneratedCompatibilitySource(source) {
+    return source
+        .replace(/[ \t]+(?=\r?$)/gm, '')
+        .replace(/^[ ]+(?=\t)/gm, '')
+        .replace(/[ \t\r\n]+$/, '\n');
+}
+
+const validationEngineVendorPath = path.join(root, 'scripts/vendor/jquery.validationEngine-3.0.0.js');
+const validationEngineVendor = fs.readFileSync(validationEngineVendorPath);
+const validationEngineVendorHash = createHash('sha256').update(validationEngineVendor).digest('hex');
+if (validationEngineVendorHash !== '9fb7d912258a6ffc1bfcbe207ade8d4537302ee4019453d02ee23b32855963e8') {
+    throw new Error(`The vendored ValidationEngine 3.0.0 source is modified: ${validationEngineVendorPath}`);
+}
+
+let managerValidationEngine = validationEngineVendor.toString('utf8');
+managerValidationEngine = replaceExactly(
+    managerValidationEngine,
+    '"use strict";',
+    '"use strict";\n\tfunction trimString(value) {\n\t\treturn value == null ? "" : String(value).trim();\n\t}',
+    1,
+    'ValidationEngine strict-mode marker'
+);
+managerValidationEngine = replaceExactly(managerValidationEngine, '$.trim(', 'trimString(', 4, 'ValidationEngine trim calls');
+managerValidationEngine = replaceExactly(
+    managerValidationEngine,
+    '$(window).bind("resize"',
+    '$(window).on("resize"',
+    1,
+    'ValidationEngine resize binding'
+);
+managerValidationEngine = replaceExactly(
+    managerValidationEngine,
+    'first_err.focus();',
+    'first_err.trigger("focus");',
+    3,
+    'ValidationEngine invalid-field focus'
+);
+managerValidationEngine = replaceExactly(
+    managerValidationEngine,
+    'field.closest("form").submit();',
+    'field.closest("form").trigger("submit");',
+    1,
+    'ValidationEngine form submission'
+);
+
+const maskedInputSource = fs.readFileSync(path.join(root, 'Epi.Web/Scripts/jquery.maskedinput-1.3.js'), 'utf8');
+let managerMaskedInput = replaceExactly(
+    maskedInputSource,
+    '$.browser.msie',
+    '$.browser && $.browser.msie',
+    2,
+    'Masked Input browser checks'
+);
+managerMaskedInput = replaceExactly(managerMaskedInput, '.bind(', '.on(', 5, 'Masked Input event bindings');
+managerMaskedInput = replaceExactly(
+    managerMaskedInput,
+    'input.change();',
+    'input.trigger("change");',
+    1,
+    'Masked Input change trigger'
+);
+
+let managerTimepicker = fs.readFileSync(path.join(root, 'Epi.Web/Scripts/jquery-ui-timepicker-addon.js'), 'utf8');
+for (const callback of ['beforeShow', 'onChangeMonthYear', 'onClose']) {
+    managerTimepicker = replaceExactly(
+        managerTimepicker,
+        `$.isFunction(o.${callback})`,
+        `(o && typeof o.${callback} === "function")`,
+        1,
+        `timepicker ${callback} callback check`
+    );
+}
+managerTimepicker = replaceExactly(
+    managerTimepicker,
+    'this.timezone_select.change(function() {',
+    'this.timezone_select.on(\'change\', function() {',
+    1,
+    'timepicker timezone change binding'
+);
+managerTimepicker = replaceExactly(managerTimepicker, '.bind(', '.on(', 4, 'timepicker slider bindings');
+managerTimepicker = replaceExactly(
+    managerTimepicker,
+    '$.trim(tmptime)',
+    'String(tmptime == null ? "" : tmptime).trim()',
+    1,
+    'timepicker trim call'
+);
+managerTimepicker = replaceExactly(
+    managerTimepicker,
+    "$( '.ui-datepicker-today', $dp).click();",
+    "$( '.ui-datepicker-today', $dp).trigger('click');",
+    1,
+    'timepicker datepicker click trigger'
+);
+
+const managerValidationEnginePath = path.join(root, 'Epi.Web/Scripts/jquery.validationEngine-manager-3.0.0.js');
+const managerMaskedInputPath = path.join(root, 'Epi.Web/Scripts/jquery.maskedinput-manager-1.3.js');
+const managerTimepickerPath = path.join(root, 'Epi.Web/Scripts/jquery-ui-timepicker-addon-manager.js');
 
 let wordcloud = fs.readFileSync(path.join(root, 'node_modules', 'wordcloud', 'src', 'wordcloud2.js'), 'utf8');
 const wordcloudDefaults = [
@@ -92,6 +206,14 @@ for (const [packageName, source, destination] of assets) {
     } else {
         fs.copyFileSync(from, to);
     }
+}
+for (const [destination, contents] of [
+    [managerValidationEnginePath, managerValidationEngine],
+    [managerMaskedInputPath, managerMaskedInput],
+    [managerTimepickerPath, managerTimepicker]
+]) {
+    fs.mkdirSync(path.dirname(destination), { recursive: true });
+    fs.writeFileSync(destination, normalizeGeneratedCompatibilitySource(contents));
 }
 if (fs.existsSync(oldReportUi)) {
     fs.unlinkSync(oldReportUi);
