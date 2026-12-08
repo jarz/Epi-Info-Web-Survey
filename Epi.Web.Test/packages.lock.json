@@ -273,19 +273,12 @@
           "Microsoft.Data.Services.Client": "[5.6.2, )",
           "Microsoft.Web.Infrastructure": "[1.0.0, )",
           "Microsoft.WindowsAzure.ConfigurationManager": "[2.0.3, )",
-          "Microsoft.jQuery.Unobtrusive.Ajax": "[2.0.20505, )",
-          "Microsoft.jQuery.Unobtrusive.Validation": "[2.0.20505, )",
           "Modernizr": "[2.0.6, )",
           "Newtonsoft.Json": "[13.0.4, )",
           "System.Spatial": "[5.6.2, )",
           "Unity": "[2.1.505, )",
           "Unity.Mvc3": "[1.1.0, )",
           "WebGrease": "[1.0.0, )",
-          "bootstrap": "[3.4.1, )",
-          "jQuery": "[3.5.0, )",
-          "jQuery.UI.Combined": "[1.8.12, )",
-          "jQuery.Validation": "[1.19.4, )",
-          "jQuery.vsdoc": "[1.6.0, )",
           "knockoutjs": "[2.0.0, )"
         }
       },
@@ -296,15 +289,6 @@
           "Epi.Web.Common": "[1.0.0, )",
           "Epi.Web.EF": "[1.0.0, )",
           "Epi.Web.Interfaces": "[1.0.0, )"
-        }
-      },
-      "bootstrap": {
-        "type": "CentralTransitive",
-        "requested": "[3.4.1, )",
-        "resolved": "3.4.1",
-        "contentHash": "rnqnZV4sFAgB240hnLRwqoUaV2DfzrYsc6PbsYzRTObrrucLZyvb+8F1yTVT1sDbXMi/NXlyRmiL6wF+d4ZJMA==",
-        "dependencies": {
-          "jQuery": "[1.9.1, 4.0.0)"
         }
       },
       "CommonServiceLocator": {
@@ -333,39 +317,6 @@
         "dependencies": {
           "Microsoft.AspNet.Mvc": "4.0.20710",
           "Microsoft.AspNet.WebApi": "4.0.20710"
-        }
-      },
-      "jQuery": {
-        "type": "CentralTransitive",
-        "requested": "[3.5.0, )",
-        "resolved": "3.5.0",
-        "contentHash": "BDZEKd+PT3Zpsg44Lxq/iGpYThtb6dEQe4YKSKFCkKIgHwDs4AlKRPv8VsvDjYAn15qw16fiyk0+XEy41UOqig=="
-      },
-      "jQuery.UI.Combined": {
-        "type": "CentralTransitive",
-        "requested": "[1.8.12, )",
-        "resolved": "1.8.12",
-        "contentHash": "SwlQybLeVxjrTeY8P0OsbFlsKsNiWevUWvk2Hno28MgjBfEbqkVfK9t+4ufU94Z/aPJtw/bf5nchT0JcjmPCzw==",
-        "dependencies": {
-          "jQuery": "1.4.4"
-        }
-      },
-      "jQuery.Validation": {
-        "type": "CentralTransitive",
-        "requested": "[1.19.4, )",
-        "resolved": "1.19.4",
-        "contentHash": "mB5+6fP4upukLyJjIXlAyDBNyu+55MVLEJHH5yiw4uvSGDytktUC0PHgYcHq7Upy5FInEh1D8QON0P28ftE9zw==",
-        "dependencies": {
-          "jQuery": "1.4.4"
-        }
-      },
-      "jQuery.vsdoc": {
-        "type": "CentralTransitive",
-        "requested": "[1.6.0, )",
-        "resolved": "1.6.0",
-        "contentHash": "EKBaFKv/dZDsl/6prnXwN+uYk74/ut0URqYb7DD0HtA3mtcqDBImyDzRFHl8BydNIhZ6u1Uc+lM0GXaRh3dW3Q==",
-        "dependencies": {
-          "jQuery": "(, )"
         }
       },
       "knockoutjs": {
@@ -458,24 +409,6 @@
         "contentHash": "IUofwHAdPGP/NauOaZUcnNGtg9GXWUOEVhlHHIwKWA1wSQmcmUbvCLZ83+ocQqSiK9IOyJrFhOclU3PoKwg0Ew==",
         "dependencies": {
           "Microsoft.Data.OData": "[5.6.2]"
-        }
-      },
-      "Microsoft.jQuery.Unobtrusive.Ajax": {
-        "type": "CentralTransitive",
-        "requested": "[2.0.20505, )",
-        "resolved": "2.0.20505",
-        "contentHash": "nVAzsOZRl7UtHcgIpG3A1F8lChK4AXnKAG9C8TzTlNPuIcQNDkGBV0Y51U2+MYKuC8tSHx7ts02R8n+5T0zoTA==",
-        "dependencies": {
-          "jQuery": "[1.4.4, 2.0.0)"
-        }
-      },
-      "Microsoft.jQuery.Unobtrusive.Validation": {
-        "type": "CentralTransitive",
-        "requested": "[2.0.20505, )",
-        "resolved": "2.0.20505",
-        "contentHash": "NYoxu6axbNMc2cYwcScFeA1M6qIyZbS6P0tFnF8JRN5us2tmsPB4qsD6So0XA8CyAI/g/TWvAZSedR/VhTWR9Q==",
-        "dependencies": {
-          "jQuery.Validation": "[1.8.0, 2.0.0)"
         }
       },
       "Microsoft.WindowsAzure.ConfigurationManager": {

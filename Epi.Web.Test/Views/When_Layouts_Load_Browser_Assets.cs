@@ -41,64 +41,20 @@ namespace Epi.Web.MVC.Test.Views
         };
         private static readonly string[] KnownOrphanedBrowserAssets =
         {
-            "~/Content/bootstrap-theme.css",
-            "~/Content/bootstrap-theme.min.css",
-            "~/Content/bootstrap.css",
-            "~/Content/bootstrap.min.css",
             "~/Content/css/demos.css",
             "~/Content/css/jloading-overlay.css",
-            "~/Content/css/jquery-ui-1.8.16.custom.css",
             "~/Content/Site.css",
-            "~/Content/themes/base/jquery.ui.accordion.css",
-            "~/Content/themes/base/jquery.ui.all.css",
-            "~/Content/themes/base/jquery.ui.base.css",
-            "~/Content/themes/base/jquery.ui.autocomplete.css",
-            "~/Content/themes/base/jquery.ui.button.css",
-            "~/Content/themes/base/jquery.ui.core.css",
-            "~/Content/themes/base/jquery.ui.datepicker.css",
-            "~/Content/themes/base/jquery.ui.dialog.css",
-            "~/Content/themes/base/jquery.ui.progressbar.css",
-            "~/Content/themes/base/jquery.ui.resizable.css",
-            "~/Content/themes/base/jquery.ui.selectable.css",
-            "~/Content/themes/base/jquery.ui.slider.css",
-            "~/Content/themes/base/jquery.ui.tabs.css",
-            "~/Content/themes/base/jquery.ui.theme.css",
             "~/Content/themes/D.css",
             "~/Content/themes/D.min.css",
             "~/Content/themes/EpiTheme.css",
             "~/Content/themes/EpiTheme.min.css",
             "~/Scripts/_references.js",
             "~/Scripts/autoNumeric-1.7.4.js",
-            "~/Scripts/bootstrap.js",
-            "~/Scripts/bootstrap.min.js",
             "~/Scripts/jloading-overlay.js",
-            "~/Scripts/jquery-1.5.1.js",
-            "~/Scripts/jquery-1.5.1.min.js",
-            "~/Scripts/jquery-1.6.2.min.js",
-            "~/Scripts/jquery-1.6.3-vsdoc.js",
-            "~/Scripts/jquery-1.6.3.js",
-            "~/Scripts/jquery-1.6.3.min.js",
-            "~/Scripts/jquery-1.6.min.js",
-            "~/Scripts/jquery-1.7.1.js",
-            "~/Scripts/jquery-1.9.1.intellisense.js",
-            "~/Scripts/jquery-1.9.1.js",
-            "~/Scripts/jquery-1.9.1.min.js",
-            "~/Scripts/jquery-ui-1.8.12.js",
-            "~/Scripts/jquery-ui-1.8.12.min.js",
-            "~/Scripts/jquery-ui-1.8.16.custom.min.js",
             "~/Scripts/jquery-ui-timepicker-addon.js",
             "~/Scripts/jquery.maskedinput-1.3.js",
-            "~/Scripts/jquery.js",
             "~/Scripts/jquery.number_format.js",
-            "~/Scripts/jquery.ui.all.css",
             "~/Scripts/jquery.validationEngine.js",
-            "~/Scripts/jquery.unobtrusive-ajax.js",
-            "~/Scripts/jquery.unobtrusive-ajax.min.js",
-            "~/Scripts/jquery.validate-vsdoc.js",
-            "~/Scripts/jquery.validate.js",
-            "~/Scripts/jquery.validate.min.js",
-            "~/Scripts/jquery.validate.unobtrusive.js",
-            "~/Scripts/jquery.validate.unobtrusive.min.js",
             "~/Scripts/knockout-2.0.0.debug.js",
             "~/Scripts/knockout-2.0.0.js",
             "~/Scripts/MobileCheckCodeEngine.js",
@@ -352,6 +308,99 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
+        public void Then_Retired_Browser_Packages_Bundles_And_Assets_Are_Not_Published()
+        {
+            string project = System.IO.File.ReadAllText(System.IO.Path.Combine(WebProject.Root, "Epi.Web.csproj"));
+            string packageVersions = System.IO.File.ReadAllText(System.IO.Path.Combine(WebProject.Root, "..", "Directory.Packages.props"));
+            string bundles = WebProject.Read("~/App_Start/BundleConfig.cs");
+            string[] packages =
+            {
+                "bootstrap",
+                "jQuery",
+                "jQuery.UI.Combined",
+                "jQuery.Validation",
+                "jQuery.vsdoc",
+                "Microsoft.jQuery.Unobtrusive.Ajax",
+                "Microsoft.jQuery.Unobtrusive.Validation",
+            };
+            string[] retiredAssets =
+            {
+                "~/Content/bootstrap-theme.css",
+                "~/Content/bootstrap-theme.css.map",
+                "~/Content/bootstrap-theme.min.css",
+                "~/Content/bootstrap-theme.min.css.map",
+                "~/Content/bootstrap.css",
+                "~/Content/bootstrap.css.map",
+                "~/Content/bootstrap.min.css",
+                "~/Content/bootstrap.min.css.map",
+                "~/Content/css/jquery-ui-1.8.16.custom.css",
+                "~/Content/themes/base/jquery.ui.accordion.css",
+                "~/Content/themes/base/jquery.ui.all.css",
+                "~/Content/themes/base/jquery.ui.autocomplete.css",
+                "~/Content/themes/base/jquery.ui.base.css",
+                "~/Content/themes/base/jquery.ui.button.css",
+                "~/Content/themes/base/jquery.ui.core.css",
+                "~/Content/themes/base/jquery.ui.datepicker.css",
+                "~/Content/themes/base/jquery.ui.dialog.css",
+                "~/Content/themes/base/jquery.ui.progressbar.css",
+                "~/Content/themes/base/jquery.ui.resizable.css",
+                "~/Content/themes/base/jquery.ui.selectable.css",
+                "~/Content/themes/base/jquery.ui.slider.css",
+                "~/Content/themes/base/jquery.ui.tabs.css",
+                "~/Content/themes/base/jquery.ui.theme.css",
+                "~/README.jQuery.vsdoc.txt",
+                "~/Scripts/jquery-1.5.1.js",
+                "~/Scripts/jquery-1.5.1.min.js",
+                "~/Scripts/jquery-1.6.2.min.js",
+                "~/Scripts/jquery-1.6.3-vsdoc.js",
+                "~/Scripts/jquery-1.6.3.js",
+                "~/Scripts/jquery-1.6.3.min.js",
+                "~/Scripts/jquery-1.6.min.js",
+                "~/Scripts/jquery-1.7.1.js",
+                "~/Scripts/jquery-1.9.1.intellisense.js",
+                "~/Scripts/jquery-1.9.1.js",
+                "~/Scripts/jquery-1.9.1.min.js",
+                "~/Scripts/jquery-1.9.1.min.map",
+                "~/Scripts/jquery-ui-1.8.12.js",
+                "~/Scripts/jquery-ui-1.8.12.min.js",
+                "~/Scripts/jquery-ui-1.8.16.custom.min.js",
+                "~/Scripts/jquery.js",
+                "~/Scripts/jquery.ui.all.css",
+                "~/Scripts/jquery.unobtrusive-ajax.js",
+                "~/Scripts/jquery.unobtrusive-ajax.min.js",
+                "~/Scripts/jquery.validate-vsdoc.js",
+                "~/Scripts/jquery.validate.js",
+                "~/Scripts/jquery.validate.min.js",
+                "~/Scripts/jquery.validate.unobtrusive.js",
+                "~/Scripts/jquery.validate.unobtrusive.min.js",
+                "~/Scripts/bootstrap.js",
+                "~/Scripts/bootstrap.min.js",
+                "~/fonts/glyphicons-halflings-regular.eot",
+                "~/fonts/glyphicons-halflings-regular.svg",
+                "~/fonts/glyphicons-halflings-regular.ttf",
+                "~/fonts/glyphicons-halflings-regular.woff",
+                "~/fonts/glyphicons-halflings-regular.woff2",
+            };
+            ISet<string> content = WebProject.CsprojContentItems();
+
+            foreach (string package in packages)
+            {
+                Assert.That(project, Does.Not.Contain("<PackageReference Include=\"" + package + "\""));
+                Assert.That(packageVersions, Does.Not.Contain("<PackageVersion Include=\"" + package + "\""));
+            }
+
+            Assert.That(bundles, Does.Not.Contain("~/bundles/jquery"));
+            Assert.That(bundles, Does.Not.Contain("~/bundles/jqueryui"));
+            Assert.That(bundles, Does.Not.Contain("~/bundles/jqueryval"));
+            Assert.That(bundles, Does.Not.Contain("~/Content/themes/base/css"));
+            foreach (string asset in retiredAssets)
+            {
+                Assert.That(WebProject.FileExists(asset), Is.False, asset);
+                Assert.That(content.Contains(asset), Is.False, asset);
+            }
+        }
+
+        [Test]
         public void Then_Every_Local_Script_And_Stylesheet_Reference_Across_Views_Exists_On_Disk()
         {
             var local = AssetsInAllViews().Where(asset => asset.IsAppRelative).ToList();
@@ -456,14 +505,15 @@ namespace Epi.Web.MVC.Test.Views
         }
 
         [Test]
-        public void Then_Legacy_jQuery_Layouts_Use_No_Bootstrap_JavaScript()
+        public void Then_No_Layout_References_Legacy_jQuery_Core()
         {
-            foreach (var layout in WebProject.AllViews().Select(AssetsOf)
-                .Where(assets => assets.Any(asset => asset.Url == "~/Scripts/jquery-1.7.1.js")))
-            {
-                Assert.That(layout.Where(asset => asset.Kind == AssetKind.Script &&
-                    asset.Url.IndexOf("bootstrap", StringComparison.OrdinalIgnoreCase) >= 0), Is.Empty);
-            }
+            var legacy = AssetsInAllViews()
+                .Where(asset => asset.Kind == AssetKind.Script &&
+                    asset.Url.StartsWith("~/Scripts/jquery-1.", StringComparison.OrdinalIgnoreCase))
+                .Select(asset => asset.Url)
+                .ToList();
+
+            Assert.That(legacy, Is.Empty);
         }
 
         [Test]

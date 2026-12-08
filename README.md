@@ -76,9 +76,11 @@ SHA-256, so a stale or modified asset is rejected. npm audit still reports the v
 transitive `d3-color` package in `node_modules`; that package file is not
 published, while the D3 browser distribution is patched. This is not a D3
 upgrade. Asset restoration rejects missing or stale npm package versions; run
-`npm ci` before restoring assets.
-NuGet restore also reports moderate advisories for the legacy
-`jQuery.UI.Combined` 1.8.12 package.
+`npm ci` before restoring assets. Unused Bootstrap 3, jQuery, jQuery UI,
+jQuery Validation and jQuery Unobtrusive package references and their retired
+browser files have been removed; the active browser stack is pinned through
+npm. Remaining package warnings and browser-asset evidence are documented in
+the [Workspace modernization notes](https://github.com/jarz/Epi-Info-Workspace/blob/main/WEB-SURVEY-BROWSER-ASSETS.md).
 
 When using the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md). Its build runner uses full-framework MSBuild and keeps compiled outputs separate from checked-in binaries. Compilation does not validate deployment or database connectivity.
 
