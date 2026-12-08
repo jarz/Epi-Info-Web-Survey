@@ -35,7 +35,7 @@
             $.idleTimer(options.idleAfter * 1000);
 
             // once the user becomes idle
-            $(document).bind("idle.idleTimer", function () {
+            $(document).on("idle.idleTimer", function () {
 
                 // if the user is idle and a countdown isn't already running
                 if ($.data(document, 'idleTimer') === 'idle' && !self.countdownOpen) {
@@ -46,7 +46,7 @@
             });
 
             // bind continue link
-            this.resume.bind("click", function (e) {
+            this.resume.on("click", function (e) {
                 e.preventDefault();
 
                 win.clearInterval(self.countdown); // stop the countdown
@@ -147,7 +147,8 @@
                     self.failedRequests--;
                 },
                 success: function (response) {
-                    if ($.trim(response) !== options.serverResponseEquals) {
+                    var responseText = response == null ? "" : String(response);
+                    if (responseText.replace(/^\s+|\s+$/g, "") !== options.serverResponseEquals) {
                         self.failedRequests--;
                     }
                 },

@@ -117,24 +117,20 @@ namespace Epi.Web.MVC.Test.Views
             {
                 DesktopLayout, new[]
                 {
-                    "script ~/Scripts/jquery-1.7.1.js",
-                    "script ~/Scripts/jquery.validationEngine.js",
+                    "script ~/Scripts/jquery-report-3.8.0.js",
+                    "script ~/Scripts/jquery-migrate-3.6.0.js",
+                    "script ~/Scripts/jquery.validationEngine-manager-3.0.0.js",
+                    "script ~/Scripts/jquery.validationEngine-manager-compat.js",
                     "script ~/Scripts/jquery.validationEngine-en.js",
                     "script ~/Scripts/jquery.numeric.js",
-                    "script ~/Scripts/jquery.maskedinput-1.3.js",
-                    "script ~/Scripts/jquery-ui-1.8.16.custom.min.js",
-                    "script ~/Scripts/jquery.ui.mouse.js",
-                    "script ~/Scripts/jquery.ui.dialog.js",
-                    "script ~/Scripts/jquery.ui.position.js",
-                    "script ~/Scripts/jquery.bgiframe-2.1.2.js",
-                    "script ~/Scripts/jquery.ui.core.js",
-                    "script ~/Scripts/jquery.ui.widget.js",
+                    "script ~/Scripts/jquery.maskedinput-manager-1.3.js",
+                    "script ~/Scripts/jquery-ui-report-1.13.3.js",
                     "script ~/Scripts/jquery.Epi.Survey.Components.js",
                     "script ~/Scripts/CheckCodeEngineV1.js",
                     "script ~/Scripts/jquery.PreventEnter.js",
                     "script ~/Scripts/idle-timer.js",
                     "script ~/Scripts/jquery-ui-sliderAccess.js",
-                    "script ~/Scripts/jquery-ui-timepicker-addon.js",
+                    "script ~/Scripts/jquery-ui-timepicker-addon-manager.js",
                     "script ~/Scripts/jquery.idletimeout.js",
                     "script ~/Scripts/jquery.idletimer.js",
                     "script ~/Scripts/Print.js",
@@ -142,14 +138,12 @@ namespace Epi.Web.MVC.Test.Views
                     "script ~/Scripts/awesomplete.js",
                     "style  ~/Content/css/page.css",
                     "style  ~/Content/css/validationEngine.jquery.css",
-                    "style  ~/Content/css/ui-lightness/jquery-ui-1.8.16.custom.css",
-                    "style  ~/Content/css/jquery.ui.all.css",
+                    "style  ~/Content/css/jquery-ui-manager/jquery-ui.min.css",
                     "script https://www.google.com/recaptcha/api.js",
                     "style  ~/Content/css/epistyle.css",
                     "style  ~/Content/css/epistyle_controls.css",
                     "style  ~/Content/css/epistyle-blue.css",
                     "style  ~/Content/css/epistyle-blue_controls.css",
-                    "script ~/Scripts/jquery.tools.min.js",
                 }
             },
             {
@@ -413,7 +407,7 @@ namespace Epi.Web.MVC.Test.Views
                 Does.Contain("integrity=\"sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT\" crossorigin=\"anonymous\""));
         }
 
-        [TestCase(DesktopLayout, new[] { "1.7.1" })]
+        [TestCase(DesktopLayout, new[] { "3.8.0" })]
         [TestCase(MobileLayout, new[] { "1.7.1" })]
         [TestCase(SurveyManagerLayout, new[] { "3.8.0" })]
         [TestCase(ReportLayout, new[] { "3.8.0" })]

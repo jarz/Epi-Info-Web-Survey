@@ -1631,12 +1631,12 @@ function CCE_GoToControlOrPage(controlOrPage) {
         $("#myform")[0].is_goto_action.value = 'true';
         //detach the validation engine as we don't want to validate data to go to another page as directed by check code
         //  $('#myform').validationEngine('detach');
-        $("#myform").submit();
+        $("#myform").trigger("submit");
 
     }
     else {
         var controlId = '#mvcdynamicfield_' + controlOrPage.toLowerCase();
-        $(controlId).focus();
+        $(controlId).trigger("focus");
 
     }
 }

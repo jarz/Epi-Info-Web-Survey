@@ -1208,13 +1208,13 @@ namespace Epi.Web.MVC.Utility
                 {
                     JavaScript.AppendLine("$(document).ready(function () {");
                   //  JavaScript.AppendLine("$('#myform').submit(function (e) {");
-                     JavaScript.AppendLine("$(\"[href]\").click(function(e) {");
+                     JavaScript.AppendLine("$(\"[href]\").on('click', function(e) {");
                      JavaScript.AppendLine("page" + PageNumber + "_after();  e.preventDefault(); })");
 
-                     JavaScript.AppendLine("$(\"#ContinueButton\").click(function(e) {");
+                     JavaScript.AppendLine("$(\"#ContinueButton\").on('click', function(e) {");
                      JavaScript.AppendLine("page" + PageNumber + "_after();  e.preventDefault(); })");
 
-                     JavaScript.AppendLine("$(\"#PreviousButton\").click(function(e) {");
+                     JavaScript.AppendLine("$(\"#PreviousButton\").on('click', function(e) {");
                      JavaScript.AppendLine("page" + PageNumber + "_after();  e.preventDefault(); })");
                     
 

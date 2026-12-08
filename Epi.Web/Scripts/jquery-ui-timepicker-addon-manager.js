@@ -533,7 +533,7 @@ $.extend(Timepicker.prototype, {
 					marginLeft: (size / (-2 * hourGridSize)) + "%",
 					borderCollapse: 'collapse'
 				}).find("td").each( function(index) {
-					$(this).click(function() {
+					$(this).on('click', function() {
 						var h = $(this).html();
 						if(o.ampm)	{
 							var ap = h.substring(2).toLowerCase(),
@@ -563,7 +563,7 @@ $.extend(Timepicker.prototype, {
 					marginLeft: (size / (-2 * minuteGridSize)) + "%",
 					borderCollapse: 'collapse'
 				}).find("td").each(function(index) {
-					$(this).click(function() {
+					$(this).on('click', function() {
 						tp_inst.minute_slider.slider("option", "value", $(this).html());
 						tp_inst._onTimeChange();
 						tp_inst._onSelectHandler();
@@ -582,7 +582,7 @@ $.extend(Timepicker.prototype, {
 					marginLeft: (size / (-2 * secondGridSize)) + "%",
 					borderCollapse: 'collapse'
 				}).find("td").each(function(index) {
-					$(this).click(function() {
+					$(this).on('click', function() {
 						tp_inst.second_slider.slider("option", "value", $(this).html());
 						tp_inst._onTimeChange();
 						tp_inst._onSelectHandler();
@@ -601,7 +601,7 @@ $.extend(Timepicker.prototype, {
 					marginLeft: (size / (-2 * millisecGridSize)) + "%",
 					borderCollapse: 'collapse'
 				}).find("td").each(function(index) {
-					$(this).click(function() {
+					$(this).on('click', function() {
 						tp_inst.millisec_slider.slider("option", "value", $(this).html());
 						tp_inst._onTimeChange();
 						tp_inst._onSelectHandler();

@@ -129,7 +129,7 @@ $.idleTimer = function f(newTimeout){
     }
     
     //assign appropriate event handlers
-    $(document).bind($.trim((events+' ').split(' ').join('.idleTimer ')),handleUserEvent);
+    $(document).on((events + ' ').split(' ').join('.idleTimer ').replace(/^\s+|\s+$/g, ''), handleUserEvent);
     
     
     //set a timeout to toggle state

@@ -48,16 +48,16 @@
 
     $(document).ready(function () {
      
-            $("input.IsInt").keydown(function (e) { // forbid comma for numeric fields 
+            $("input.IsInt").on("keydown", function (e) { // forbid comma for numeric fields
             if(e.keyCode == 188){
                 e.preventDefault();
             }
             })
-            $("input.IsInt").bind("paste", function (e) {// forbid paste for numeric fields 
+            $("input.IsInt").on("paste", function (e) {// forbid paste for numeric fields
                   e.preventDefault();
               })
 
-          $(":input").keypress(function (e) { // override keypress of " or '
+          $(":input").on("keypress", function (e) { // override keypress of " or '
               if (e.which == 13 || e.which == 34 || e.which == 39 ) {
                   return false;
               }
@@ -67,7 +67,7 @@
               //    e.preventDefault();
               //})
 
-              .change(function () {
+              .on("change", function () {
                   var value = $(this).val();
                   //and then I use this value for my operations
               });
@@ -129,7 +129,7 @@
         $('#myform').validationEngine('detach');
 
         //posting the form
-        $('#myform').submit();
+        $('#myform').trigger('submit');
         // return false;
 
     }
@@ -149,7 +149,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
 
@@ -174,7 +174,7 @@
           }
 
 
-        $("#myform").submit();
+        $("#myform").trigger('submit');
 
     }
 
@@ -194,7 +194,7 @@
                CCE_ProcessEnableAllControls(DisabledFieldsList);
           }
 
-        $("#myform").submit();
+        $("#myform").trigger('submit');
     }
     function ChangeDatePickerFormat(dateformat,controlVal) {
 
@@ -418,7 +418,7 @@
 
     $(document).ready(function () {
 
-        $("#send").click(function () {
+        $("#send").on("click", function () {
 
             var emailAddress = $("#email").val();
             var confirmemail = $("#confirmemail").val();
@@ -439,7 +439,8 @@
             //url to post for email to be sent
             var postUrl = '@Url.Action("Notify","Post")';
             if (ValidateEmail(emailAddress) && ValidateEmail(confirmemail)) {
-                if ($.trim(emailAddress) == $.trim(confirmemail)) {
+                if (String(emailAddress == null ? "" : emailAddress).trim() ===
+                    String(confirmemail == null ? "" : confirmemail).trim()) {
                     //Call notify function to send notification
                     NotifyByEmail(emailAddress, redirectUrl, surveyName, postUrl, passCode, EmailSubject);
 
@@ -458,7 +459,7 @@
         });
 
         /*Exit the survey */
-        $("#close").click(function () {
+        $("#close").on("click", function () {
             $("#exitdialog").dialog("open");
             //  if (!$("#exitdialog").dialog("open")) {
             //   var signoutUrl = '@Url.Action("SignOut","Post")';
@@ -469,14 +470,14 @@
 
 
         /*Open the modal popup on link click*/
-        $('#copy').click(function () {
+        $('#copy').on('click', function () {
             $("#dialog").dialog("open");
             // $('#url').val(GetRedirectionUrl());
             $('#url').val('@Model.Form.RedirectURL');
             return false;
         });
 
-        $('#Print').click(function () {
+        $('#Print').on('click', function () {
             GetPrintView();
 
         });
@@ -512,7 +513,7 @@
         $("#myform")[0].is_print_action.value = 'true';
 
         $("#myform")[0].action = window.location.href;
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
 
     }
@@ -644,7 +645,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
 
@@ -678,7 +679,7 @@
 
              $("#myform")[0].is_save_action_relate.value = data.toString();
              $("#myform")[0].action = window.location.href;
-             $('#myform').submit();
+             $('#myform').trigger('submit');
 
 
         }
@@ -702,7 +703,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
 
@@ -719,7 +720,7 @@
         $("#myform")[0].action = window.location.href;
 
 
-        $('#myform').submit();
+        $('#myform').trigger('submit');
 
     }
 
@@ -864,7 +865,7 @@
 
 
                            });
-                    $(Query).focus();
+                    $(Query).trigger('focus');
 
 
                 }

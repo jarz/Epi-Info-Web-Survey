@@ -113,7 +113,7 @@ $.idleTimer = function( firstParam, elem, opts ) {
 	 * @param {Event} event A DOM2-normalized event object.
 	 * @return {void}
 	 */
-	jqElem.on( $.trim( ( opts.events + " " ).split(" ").join(".idleTimer ") ), function() {
+	jqElem.on( ( opts.events + " " ).split(" ").join(".idleTimer ").replace(/^\s+|\s+$/g, ""), function() {
 		var obj = $.data( this, "idleTimerObj" );
 
 		//clear any existing timeout

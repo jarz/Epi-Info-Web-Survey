@@ -149,6 +149,13 @@ managerTimepicker = replaceExactly(
 managerTimepicker = replaceExactly(managerTimepicker, '.bind(', '.on(', 4, 'timepicker slider bindings');
 managerTimepicker = replaceExactly(
     managerTimepicker,
+    '.click(function() {',
+    '.on(\'click\', function() {',
+    4,
+    'timepicker click bindings'
+);
+managerTimepicker = replaceExactly(
+    managerTimepicker,
     '$.trim(tmptime)',
     'String(tmptime == null ? "" : tmptime).trim()',
     1,
