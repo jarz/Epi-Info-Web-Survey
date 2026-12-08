@@ -15,8 +15,10 @@ const assets = [
     ['c3', 'LICENSE', 'Epi.Web/Content/css/c3-LICENSE.txt'],
     ['d3', 'dist/d3.min.js', 'Epi.Web/Scripts/d3-5.8.2.min.js'],
     ['d3', 'LICENSE', 'Epi.Web/Content/css/d3-LICENSE.txt'],
-    ['jquery', 'dist/jquery.js', 'Epi.Web/Scripts/jquery-report-1.12.4.js'],
+    ['jquery', 'dist/jquery.js', 'Epi.Web/Scripts/jquery-report-3.8.0.js'],
     ['jquery', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-report-LICENSE.txt'],
+    ['jquery-migrate', 'dist/jquery-migrate.js', 'Epi.Web/Scripts/jquery-migrate-3.6.0.js'],
+    ['jquery-migrate', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-migrate-LICENSE.txt'],
     ['jquery-ui-dist', 'jquery-ui.js', 'Epi.Web/Scripts/jquery-ui-report-1.13.3.js'],
     ['jquery-ui-dist', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-ui-report-LICENSE.txt'],
     ['wordcloud', 'src/wordcloud2.js', 'Epi.Web/Scripts/wordcloud2.js'],
@@ -63,6 +65,14 @@ for (const [pattern, replacement] of wordcloudDefaults) {
     wordcloud = wordcloud.replace(pattern, replacement);
 }
 
+const oldReportJQuery = path.join(root, 'Epi.Web/Scripts/jquery-report-1.12.4.js');
+if (fs.existsSync(oldReportJQuery)) {
+    const hash = createHash('sha256').update(fs.readFileSync(oldReportJQuery)).digest('hex');
+    if (hash !== '430f36f9b5f21aae8cc9dca6a81c4d3d84da5175eaedcf2fdc2c226302cb3575') {
+        throw new Error(`The obsolete report jQuery file was modified; review and remove it before restoring assets: ${oldReportJQuery}`);
+    }
+}
+
 const oldReportUi = path.join(root, 'Epi.Web/Scripts/jquery-ui-report-1.12.1.js');
 if (fs.existsSync(oldReportUi)) {
     const hash = createHash('sha256').update(fs.readFileSync(oldReportUi)).digest('hex');
@@ -85,4 +95,7 @@ for (const [packageName, source, destination] of assets) {
 }
 if (fs.existsSync(oldReportUi)) {
     fs.unlinkSync(oldReportUi);
+}
+if (fs.existsSync(oldReportJQuery)) {
+    fs.unlinkSync(oldReportJQuery);
 }

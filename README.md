@@ -37,22 +37,30 @@ npm run assets:test
 
 Locked npm packages supply Bootstrap 4.6.2 and C3 0.7.15 CSS and JavaScript,
 and D3 5.8.2 JavaScript, at their existing website paths with licenses. The
-report layout also loads jQuery 1.12.4 and jQuery UI 1.13.3 from locked local
-assets rather than a CDN, with their licenses. The report WordCloud script and
-license are restored from locked `wordcloud` 1.1.1. Asset restoration preserves
+report layout also loads jQuery 3.8.0, jQuery Migrate 3.6.0 and jQuery UI
+1.13.3 from locked local assets rather than a CDN, with their licenses. The
+report WordCloud script and license are restored from locked `wordcloud`
+1.1.1. Asset restoration preserves
 the site's seven customized defaults and rejects unexpected upstream source
 layouts; the web build checks the generated script's SHA-256. Survey Manager's
 SheetJS 0.20.3 script and Apache-2.0 license are restored from the locked
 SheetJS package; the script retains its previous integrity hash, checked by
 the browser, and the web build checks its SHA-256. These generated files and
-`node_modules` are not tracked. The UI upgrade incorporates the security fixes
-in the [1.13 upgrade guide](https://jqueryui.com/upgrade-guide/1.13/), but
-changes some datepicker and position input handling; existing stored report
-gadgets have not all been tested. jQuery 1.12.4 remains unchanged and has known
-advisories; npm reports a moderate jQuery advisory. The UI 1.14 line removes IE
-support and disables legacy widget compatibility by default, so it is deferred.
-Asset restoration removes an unmodified old 1.12.1 report script; if that file
-was modified, restoration stops so it can be reviewed. Bootstrap 4.6.2 is
+`node_modules` are not tracked. The report route replaces its vulnerable
+jQuery 1.12.4 asset with jQuery 3.8.0 and Migrate 3.6.0. The UI upgrade
+incorporates the security fixes in the
+[1.13 upgrade guide](https://jqueryui.com/upgrade-guide/1.13/), but changes
+some datepicker and position input handling; existing stored report gadgets
+have not all been tested. The isolated report route passed the hosted synthetic
+report smoke in MVC and integrated modes: the C3 chart, WordCloud, dialog,
+Bootstrap tooltip ownership and zero jQuery Migrate warnings. jQuery 3.8.0 is
+selected because the current jQuery UI distribution requires jQuery below
+4.0.0; this does not modernize the separate survey/mobile layouts, which still
+use jQuery 1.7.1.
+The UI 1.14 line removes IE support and disables legacy widget compatibility
+by default, so it is deferred. Asset restoration removes only unmodified
+obsolete jQuery and jQuery UI report assets; modified copies stop restoration
+for review. Bootstrap 4.6.2 is
 unsupported; the upgrade removes npm's previous Bootstrap 4.2.1 advisory, but
 has not been validated against every report gadget or production deployment.
 The web build checks the Bootstrap CSS and JavaScript hashes so stale or

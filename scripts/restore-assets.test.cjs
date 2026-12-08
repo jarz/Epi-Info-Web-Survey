@@ -13,9 +13,18 @@ function fixture() {
     fs.mkdirSync(scripts);
     fs.copyFileSync(path.join(__dirname, 'restore-assets.cjs'), path.join(scripts, 'restore-assets.cjs'));
     fs.writeFileSync(path.join(root, 'package.json'), JSON.stringify({
-        dependencies: { bootstrap: '4.6.2', c3: '0.7.15', d3: '5.8.2', jquery: '1.12.4', 'jquery-ui-dist': '1.13.3', wordcloud: '1.1.1' }
+        dependencies: {
+            bootstrap: '4.6.2',
+            c3: '0.7.15',
+            d3: '5.8.2',
+            jquery: '3.8.0',
+            'jquery-migrate': '3.6.0',
+            'jquery-ui-dist': '1.13.3',
+            wordcloud: '1.1.1'
+        }
     }));
     writePackage(root, 'xlsx', '0.20.3');
+    writePackage(root, 'jquery-migrate', '3.6.0');
     return root;
 }
 
@@ -49,7 +58,7 @@ test('restores pinned assets, patches D3 and preserves WordCloud defaults', () =
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         writePackage(root, 'jquery-ui-dist', '1.13.3');
         writeWordcloud(root);
         const files = [
@@ -61,8 +70,10 @@ test('restores pinned assets, patches D3 and preserves WordCloud defaults', () =
             ['c3', 'LICENSE', 'Epi.Web/Content/css/c3-LICENSE.txt'],
             ['d3', 'dist/d3.min.js', 'Epi.Web/Scripts/d3-5.8.2.min.js'],
             ['d3', 'LICENSE', 'Epi.Web/Content/css/d3-LICENSE.txt'],
-            ['jquery', 'dist/jquery.js', 'Epi.Web/Scripts/jquery-report-1.12.4.js'],
+            ['jquery', 'dist/jquery.js', 'Epi.Web/Scripts/jquery-report-3.8.0.js'],
             ['jquery', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-report-LICENSE.txt'],
+            ['jquery-migrate', 'dist/jquery-migrate.js', 'Epi.Web/Scripts/jquery-migrate-3.6.0.js'],
+            ['jquery-migrate', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-migrate-LICENSE.txt'],
             ['jquery-ui-dist', 'jquery-ui.js', 'Epi.Web/Scripts/jquery-ui-report-1.13.3.js'],
             ['jquery-ui-dist', 'LICENSE.txt', 'Epi.Web/Content/css/jquery-ui-report-LICENSE.txt'],
             ['wordcloud', 'src/wordcloud2.js', 'Epi.Web/Scripts/wordcloud2.js'],
@@ -115,7 +126,7 @@ test('rejects stale SheetJS before copying assets', () => {
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         writePackage(root, 'jquery-ui-dist', '1.13.3');
         writePackage(root, 'wordcloud', '1.1.1');
         writePackage(root, 'xlsx', '0.18.5');
@@ -134,7 +145,7 @@ test('rejects an unexpected D3 parser layout instead of copying it unchanged', (
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         writePackage(root, 'jquery-ui-dist', '1.13.3');
         writePackage(root, 'wordcloud', '1.1.1');
         for (const [packageName, source] of [
@@ -198,7 +209,7 @@ test('rejects missing report jQuery UI before copying assets', () => {
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /jquery-ui-dist/);
@@ -214,12 +225,72 @@ test('rejects a stale report jQuery UI installation before copying assets', () =
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         writePackage(root, 'jquery-ui-dist', '1.12.1');
         const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
         assert.notEqual(result.status, 0);
         assert.match(String(result.stderr), /Incorrect jquery-ui-dist version: expected 1\.13\.3, found 1\.12\.1/);
         assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('rejects a stale report jQuery installation before copying assets', () => {
+    const root = fixture();
+    try {
+        writePackage(root, 'bootstrap', '4.6.2');
+        writePackage(root, 'c3', '0.7.15');
+        writePackage(root, 'd3', '5.8.2');
+        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery-ui-dist', '1.13.3');
+        const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
+        assert.notEqual(result.status, 0);
+        assert.match(String(result.stderr), /Incorrect jquery version: expected 3\.8\.0, found 1\.12\.4/);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('rejects a stale jQuery Migrate installation before copying assets', () => {
+    const root = fixture();
+    try {
+        writePackage(root, 'bootstrap', '4.6.2');
+        writePackage(root, 'c3', '0.7.15');
+        writePackage(root, 'd3', '5.8.2');
+        writePackage(root, 'jquery', '3.8.0');
+        writePackage(root, 'jquery-migrate', '3.4.0');
+        writePackage(root, 'jquery-ui-dist', '1.13.3');
+        const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
+        assert.notEqual(result.status, 0);
+        assert.match(String(result.stderr), /Incorrect jquery-migrate version: expected 3\.6\.0, found 3\.4\.0/);
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web')), false);
+    } finally {
+        fs.rmSync(root, { recursive: true, force: true });
+    }
+});
+
+test('preserves a modified obsolete report jQuery asset', () => {
+    const root = fixture();
+    try {
+        writePackage(root, 'bootstrap', '4.6.2');
+        writePackage(root, 'c3', '0.7.15');
+        writePackage(root, 'd3', '5.8.2');
+        writePackage(root, 'jquery', '3.8.0');
+        writePackage(root, 'jquery-ui-dist', '1.13.3');
+        writeWordcloud(root);
+        const d3 = path.join(root, 'node_modules', 'd3', 'dist', 'd3.min.js');
+        fs.mkdirSync(path.dirname(d3), { recursive: true });
+        fs.writeFileSync(d3, String.raw`\\d*\\.?\\d+ \\d*\\.?\\d+`);
+        const old = path.join(root, 'Epi.Web', 'Scripts', 'jquery-report-1.12.4.js');
+        fs.mkdirSync(path.dirname(old), { recursive: true });
+        fs.writeFileSync(old, 'customized old file');
+        const result = spawnSync(process.execPath, [path.join(root, 'scripts', 'restore-assets.cjs')]);
+        assert.notEqual(result.status, 0);
+        assert.match(String(result.stderr), /obsolete report jQuery file was modified/);
+        assert.equal(fs.readFileSync(old, 'utf8'), 'customized old file');
+        assert.equal(fs.existsSync(path.join(root, 'Epi.Web', 'Scripts', 'jquery-report-3.8.0.js')), false);
     } finally {
         fs.rmSync(root, { recursive: true, force: true });
     }
@@ -231,7 +302,7 @@ test('preserves a modified obsolete report jQuery UI asset', () => {
         writePackage(root, 'bootstrap', '4.6.2');
         writePackage(root, 'c3', '0.7.15');
         writePackage(root, 'd3', '5.8.2');
-        writePackage(root, 'jquery', '1.12.4');
+        writePackage(root, 'jquery', '3.8.0');
         writePackage(root, 'jquery-ui-dist', '1.13.3');
         writeWordcloud(root);
         const d3 = path.join(root, 'node_modules', 'd3', 'dist', 'd3.min.js');
@@ -261,7 +332,7 @@ for (const [description, source, expected] of [
             writePackage(root, 'bootstrap', '4.6.2');
             writePackage(root, 'c3', '0.7.15');
             writePackage(root, 'd3', '5.8.2');
-            writePackage(root, 'jquery', '1.12.4');
+            writePackage(root, 'jquery', '3.8.0');
             writePackage(root, 'jquery-ui-dist', '1.13.3');
             writeWordcloud(root, source);
             const d3 = path.join(root, 'node_modules', 'd3', 'dist', 'd3.min.js');

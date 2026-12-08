@@ -88,7 +88,7 @@
              
             off()
         }, 1000);
-        $(window).scroll(function () {
+        $(window).on('scroll', function () {
             $("#overlay").stop().animate({ "marginTop": ($(window).scrollTop()) + "px", "marginLeft": ($(window).scrollLeft()) + "px" }, "fast");
              });
          });

@@ -17,7 +17,8 @@
     "bootstrap": "4.6.2",
     "c3": "0.7.15",
     "d3": "5.8.2",
-    "jquery": "1.12.4",
+    "jquery": "3.8.0",
+    "jquery-migrate": "3.6.0",
     "jquery-ui-dist": "1.13.3",
     "wordcloud": "1.1.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"

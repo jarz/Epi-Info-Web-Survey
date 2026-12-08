@@ -37,7 +37,8 @@
     @*<link href="@Url.Content("~/Content/css/epiwebsurvey_admin.css")" rel="Stylesheet" type="text/css" />*@
     @*<link rel="stylesheet" href="//code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
         <link rel="stylesheet" href="/resources/demos/style.css">*@
-    <script src="@Url.Content("~/Scripts/jquery-report-1.12.4.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery-report-3.8.0.js")"></script>
+    <script src="@Url.Content("~/Scripts/jquery-migrate-3.6.0.js")"></script>
     <script src="@Url.Content("~/Scripts/jquery-ui-report-1.13.3.js")"></script>
     <link href="@Url.Content("~/Content/css/bootstrap.min.css")" rel="Stylesheet" type="text/css" />
     <meta name="viewport" content="width=device-width">
@@ -55,7 +56,7 @@
 
           //  $("#myform").validationEngine();
 
-            $('div#pages a').click(PostForm);
+            $('div#pages a').on('click', PostForm);
             function PostForm(event) {
                 // Clicking the navigation links at the top, get the target Url and then post the form
                 document.forms[0].action = event.target.href;
@@ -75,8 +76,8 @@
 
 
             var firstControl = $('form *:input[type!=hidden]:enabled:first');
-            if (firstControl != null) {
-                firstControl.focus();
+            if (firstControl.length) {
+                firstControl[0].focus();
             }
 
             //       $( function() {

@@ -230,6 +230,7 @@
     <Content Include="Content\css\c3-LICENSE.txt" />
     <Content Include="Content\css\d3-LICENSE.txt" />
     <Content Include="Content\css\jquery-report-LICENSE.txt" />
+    <Content Include="Content\css\jquery-migrate-LICENSE.txt" />
     <Content Include="Content\css\jquery-ui-report-LICENSE.txt" />
     <Content Include="Content\css\wordcloud-LICENSE.txt" />
     <Content Include="Content\css\xlsx-LICENSE.txt" />
@@ -437,7 +438,8 @@
     <Content Include="Scripts\jquery-1.6.3.min.js" />
     <Content Include="Scripts\jquery-1.6.min.js" />
     <Content Include="Scripts\jquery-1.7.1.js" />
-    <Content Include="Scripts\jquery-report-1.12.4.js" />
+    <Content Include="Scripts\jquery-report-3.8.0.js" />
+    <Content Include="Scripts\jquery-migrate-3.6.0.js" />
     <Content Include="Scripts\jquery-ui-report-1.13.3.js" />
     <Content Include="fonts\glyphicons-halflings-regular.woff2" />
     <Content Include="fonts\glyphicons-halflings-regular.woff" />
@@ -639,7 +641,7 @@
     <VSToolsPath Condition="'$(VSToolsPath)' == ''">$(MSBuildExtensionsPath32)\Microsoft\VisualStudio\v$(VisualStudioVersion)</VSToolsPath>
   </PropertyGroup>
   <Target Name="EnsureFrontendAssets" BeforeTargets="PrepareForBuild">
-    <Error Condition="!Exists('Content\css\bootstrap.min.css') Or !Exists('Scripts\bootstrapV4.min.js') Or !Exists('Content\css\bootstrap-LICENSE.txt') Or !Exists('Content\css\c3.min.css') Or !Exists('Scripts\c3.min.js') Or !Exists('Content\css\c3-LICENSE.txt') Or !Exists('Scripts\d3-5.8.2.min.js') Or !Exists('Content\css\d3-LICENSE.txt') Or !Exists('Scripts\jquery-report-1.12.4.js') Or !Exists('Scripts\jquery-ui-report-1.13.3.js') Or !Exists('Content\css\jquery-report-LICENSE.txt') Or !Exists('Content\css\jquery-ui-report-LICENSE.txt') Or !Exists('Scripts\wordcloud2.js') Or !Exists('Content\css\wordcloud-LICENSE.txt') Or !Exists('Scripts\xlsx-0.20.3.full.min.js') Or !Exists('Content\css\xlsx-LICENSE.txt')" Text="Restore frontend assets with npm ci --ignore-scripts and npm run assets:restore from the repository root before building." />
+    <Error Condition="!Exists('Content\css\bootstrap.min.css') Or !Exists('Scripts\bootstrapV4.min.js') Or !Exists('Content\css\bootstrap-LICENSE.txt') Or !Exists('Content\css\c3.min.css') Or !Exists('Scripts\c3.min.js') Or !Exists('Content\css\c3-LICENSE.txt') Or !Exists('Scripts\d3-5.8.2.min.js') Or !Exists('Content\css\d3-LICENSE.txt') Or !Exists('Scripts\jquery-report-3.8.0.js') Or !Exists('Scripts\jquery-migrate-3.6.0.js') Or !Exists('Scripts\jquery-ui-report-1.13.3.js') Or !Exists('Content\css\jquery-report-LICENSE.txt') Or !Exists('Content\css\jquery-migrate-LICENSE.txt') Or !Exists('Content\css\jquery-ui-report-LICENSE.txt') Or !Exists('Scripts\wordcloud2.js') Or !Exists('Content\css\wordcloud-LICENSE.txt') Or !Exists('Scripts\xlsx-0.20.3.full.min.js') Or !Exists('Content\css\xlsx-LICENSE.txt')" Text="Restore frontend assets with npm ci --ignore-scripts and npm run assets:restore from the repository root before building." />
     <GetFileHash Files="Content\css\bootstrap.min.css" Algorithm="SHA256">
       <Output TaskParameter="Items" ItemName="_BootstrapCssHash" />
     </GetFileHash>
@@ -656,6 +658,14 @@
       <Output TaskParameter="Items" ItemName="_WordCloudAssetHash" />
     </GetFileHash>
     <Error Condition="'%(_WordCloudAssetHash.FileHash)' != 'EA6CC8FD0CEE864130DCC3844F537E61E7E17A50AFD74C4680FA5E9B593E0DC0'" Text="The generated WordCloud asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\jquery-report-3.8.0.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_JQueryAssetHash" />
+    </GetFileHash>
+    <Error Condition="'%(_JQueryAssetHash.FileHash)' != 'FE404912036F5C5B82D2F7C54447737EFEEFC8F4F57ACDD7F98B875F3C0E9AD0'" Text="The generated report jQuery asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
+    <GetFileHash Files="Scripts\jquery-migrate-3.6.0.js" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_JQueryMigrateAssetHash" />
+    </GetFileHash>
+    <Error Condition="'%(_JQueryMigrateAssetHash.FileHash)' != '2BEF53C90E7BE4DA59F7DF62355BCEF435CADA606A2FB8CEAF2033D85B90A5CB'" Text="The generated report jQuery Migrate asset is stale or modified. Run npm ci --ignore-scripts and npm run assets:restore from the repository root." />
     <GetFileHash Files="Scripts\xlsx-0.20.3.full.min.js" Algorithm="SHA256">
       <Output TaskParameter="Items" ItemName="_SheetJsAssetHash" />
     </GetFileHash>

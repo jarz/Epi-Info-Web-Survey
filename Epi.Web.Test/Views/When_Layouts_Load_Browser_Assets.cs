@@ -226,7 +226,8 @@ namespace Epi.Web.MVC.Test.Views
                 // The older local jQuery/jQuery UI stack remains inside a Razor comment.
                 ReportLayout, new[]
                 {
-                    "script ~/Scripts/jquery-report-1.12.4.js",
+                    "script ~/Scripts/jquery-report-3.8.0.js",
+                    "script ~/Scripts/jquery-migrate-3.6.0.js",
                     "script ~/Scripts/jquery-ui-report-1.13.3.js",
                     "style  ~/Content/css/bootstrap.min.css",
                     "script ~/Scripts/jquery.tools.min.js",
@@ -420,7 +421,7 @@ namespace Epi.Web.MVC.Test.Views
         [TestCase(DesktopLayout, new[] { "1.7.1" })]
         [TestCase(MobileLayout, new[] { "1.7.1" })]
         [TestCase(SurveyManagerLayout, new[] { "1.7.1" })]
-        [TestCase(ReportLayout, new[] { "1.12.4" })]
+        [TestCase(ReportLayout, new[] { "3.8.0" })]
         public void Then_Local_jQuery_Core_Versions_Match_The_Loaded_File_Headers(string layout, string[] expectedVersions)
         {
             var versions = AssetsOf(layout)
