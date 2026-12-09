@@ -82,9 +82,9 @@ browser files have been removed; the active browser stack is pinned through
 npm. Remaining package warnings and browser-asset evidence are documented in
 the [Workspace modernization notes](https://github.com/jarz/Epi-Info-Workspace/blob/main/WEB-SURVEY-BROWSER-ASSETS.md).
 
-When using the multi-repository Epi Info workspace, see [the workspace build instructions](https://github.com/jarz/Epi-Info-Workspace/blob/main/BUILDING.md). Its build runner uses full-framework MSBuild and keeps compiled outputs separate from checked-in binaries. Compilation does not validate deployment or database connectivity.
+The [CI build instructions](docs/CI.md) document the verified Windows build, local test commands, and hosted validation scope. Its build runner uses full-framework MSBuild and keeps compiled outputs separate from checked-in binaries. Compilation does not validate deployment or database connectivity.
 
-The fork's [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests and manual dispatch using pinned workspace, database and Survey API revisions. It exercises the unit baseline and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
+The [synthetic web workflow](.github/workflows/synthetic-web.yml) runs on pushes, pull requests, and manual dispatch using tooling maintained in this repository and pinned Database and Survey API revisions as cross-repository inputs. It exercises the unit baseline, offline browser smokes, and synthetic WCF/MVC wiring on a disposable Windows runner; it does not deploy or validate production hosting.
 
 <H3>Building the Project</H3>
 
