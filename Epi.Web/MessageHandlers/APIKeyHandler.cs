@@ -20,7 +20,10 @@ namespace Epi.Web.MVC.MessageHandlers
             IEnumerable<string> lsHeaders;
             string SurveyId;
             //Validate that the api keys exists in Client request headers.
-            var checkApiKeyExists = request.Headers.TryGetValues("SurveyId", out lsHeaders);
+            if (!request.Headers.TryGetValues("SurveyId", out lsHeaders))
+            {
+                return request.CreateResponse(HttpStatusCode.BadRequest, "Access denied");
+            }
             SurveyId = lsHeaders.FirstOrDefault();
             if (!string.IsNullOrEmpty(SurveyId))
             {

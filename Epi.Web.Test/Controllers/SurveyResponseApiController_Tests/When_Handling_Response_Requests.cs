@@ -5,8 +5,11 @@ using System.Text;
 using Epi.Web.Common.BusinessObject;
 using Epi.Web.Common.Message;
 using Epi.Web.Controllers;
+using Epi.Web.MVC.MessageHandlers;
 using Epi.Web.MVC.Models;
 using Epi.Web.MVC.Repositories.Core;
+using Epi.Web.MVC.Resolver;
+using Microsoft.Practices.Unity;
 using NUnit.Framework;
 using System.Web.Http;
 using System.Web.Http.Routing;
@@ -19,6 +22,7 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
         private static readonly Guid SurveyId = new Guid("12345678-9abc-4def-8012-3456789abcde");
         private static readonly Guid OrgKey = new Guid("22345678-9abc-4def-8012-3456789abcde");
         private static readonly Guid PublisherKey = new Guid("32345678-9abc-4def-8012-3456789abcde");
+        private const string UnknownSurveyId = "42345678-9abc-4def-8012-3456789abcde";
 
         [Test]
         public void Post_Returns_Created_With_Location_And_Repository_Context()
@@ -174,6 +178,55 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
             }
         }
 
+        [Test]
+        public void Http_Post_Uses_The_Route_And_Survey_Authentication_Handler()
+        {
+            var repository = new FakeSurveyResponseApiRepository
+            {
+                SurveyId = Guid.Empty,
+                OrgKey = Guid.Empty,
+                PublisherKey = Guid.Empty,
+                SurveyInfo = new SurveyInfoBO
+                {
+                    SurveyId = SurveyId.ToString(),
+                    UserPublishKey = PublisherKey,
+                    OrganizationKey = OrgKey
+                },
+                CreateResult = new PreFilledAnswerResponse { SurveyResponseID = "http-created-response" }
+            };
+            using (var response = SendThroughHttp(
+                       repository,
+                       SurveyId.ToString(),
+                       "{\"ResponseId\":\"request-response\",\"Name\":\"HTTP response\"}"))
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Created));
+                Assert.That(response.Headers.Location, Is.Not.Null);
+                Assert.That(response.Headers.Location.AbsolutePath, Does.EndWith("/api/SurveyResponseApi/http-created-response"));
+                Assert.That(repository.CreatedResponse.SurveyQuestionAnswerListField["Name"], Is.EqualTo("HTTP response"));
+                Assert.That(repository.SurveyId, Is.EqualTo(SurveyId));
+                Assert.That(repository.OrgKey, Is.EqualTo(OrgKey));
+                Assert.That(repository.PublisherKey, Is.EqualTo(PublisherKey));
+            }
+        }
+
+        [TestCase(null, HttpStatusCode.BadRequest)]
+        [TestCase("not-a-guid", HttpStatusCode.Unauthorized)]
+        [TestCase(UnknownSurveyId, HttpStatusCode.Unauthorized)]
+        public void Http_Post_Rejects_Missing_Or_Invalid_Survey_Authentication(
+            string surveyId,
+            HttpStatusCode expectedStatus)
+        {
+            var repository = new FakeSurveyResponseApiRepository();
+            using (var response = SendThroughHttp(
+                       repository,
+                       surveyId,
+                       "{\"ResponseId\":\"request-response\"}"))
+            {
+                Assert.That(response.StatusCode, Is.EqualTo(expectedStatus));
+                Assert.That(repository.CreatedResponse, Is.Null);
+            }
+        }
+
         private static HttpMethod GetMethod(string action)
         {
             return action == "Post" ? HttpMethod.Post : action == "Put" ? HttpMethod.Put : HttpMethod.Delete;
@@ -189,6 +242,37 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
                 : action == "Put"
                     ? controller.Put(request)
                     : controller.Delete(request);
+        }
+
+        private static HttpResponseMessage SendThroughHttp(
+            FakeSurveyResponseApiRepository repository,
+            string surveyId,
+            string json)
+        {
+            using (var configuration = new HttpConfiguration())
+            {
+                var container = new UnityContainer();
+                container.RegisterInstance<ISurveyResponseApiRepository>(repository);
+                configuration.DependencyResolver = new UnityResolver(container);
+                configuration.Routes.MapHttpRoute(
+                    name: "DefaultApi",
+                    routeTemplate: "api/{controller}/{id}",
+                    defaults: new { id = RouteParameter.Optional });
+                configuration.MessageHandlers.Add(new APIKeyHandler());
+
+                using (var server = new HttpServer(configuration))
+                using (var client = new HttpClient(server))
+                using (var request = new HttpRequestMessage(HttpMethod.Post, "http://localhost/api/SurveyResponseApi"))
+                {
+                    request.SetConfiguration(configuration);
+                    if (surveyId != null)
+                    {
+                        request.Headers.Add("SurveyId", surveyId);
+                    }
+                    request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+                    return client.SendAsync(request).GetAwaiter().GetResult();
+                }
+            }
         }
 
         private static HttpRequestMessage CreateRequest(
@@ -225,6 +309,7 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
             public PreFilledAnswerResponse CreateResult { get; set; }
             public PreFilledAnswerResponse UpdateResult { get; set; }
             public Exception RemoveException { get; set; }
+            public SurveyInfoBO SurveyInfo { get; set; }
             public SurveyResponseApiModel CreatedResponse { get; private set; }
             public SurveyResponseApiModel UpdatedResponse { get; private set; }
             public string UpdatedResponseId { get; private set; }
@@ -254,7 +339,7 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
 
             public SurveyInfoBO GetSurveyInfoById(string surveyId)
             {
-                throw new NotImplementedException();
+                return SurveyInfo;
             }
         }
     }
