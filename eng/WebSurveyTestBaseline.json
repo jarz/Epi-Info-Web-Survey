@@ -64,6 +64,8 @@
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Http_Post_Rejects_Missing_Or_Invalid_Survey_Authentication(\"not-a-guid\",Unauthorized)",
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Http_Post_Rejects_Missing_Or_Invalid_Survey_Authentication(\"42345678-9abc-4def-8012-3456789abcde\",Unauthorized)",
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Http_Post_Uses_The_Route_And_Survey_Authentication_Handler",
+  "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Mvc_Routes_Map_The_Api_Route_When_Survey_Api_Integration_Is_Enabled",
+  "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Mvc_Routes_Omit_The_Api_Route_When_Survey_Api_Integration_Is_Disabled",
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Post_Returns_Created_With_Location_And_Repository_Context",
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Post_Returns_Forbidden_When_Repository_Does_Not_Create_A_Response",
   "Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests.When_Handling_Response_Requests.Put_Returns_Forbidden_When_Repository_Does_Not_Return_A_Response_Id",

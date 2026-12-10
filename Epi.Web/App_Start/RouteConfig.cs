@@ -5,6 +5,7 @@ using System.Web;
 using System.Web.Http;
 using System.Web.Mvc;
 using System.Web.Routing;
+using Epi.Web.MVC.App_Start;
 
 namespace Epi.Web.MVC
 {
@@ -12,13 +13,22 @@ namespace Epi.Web.MVC
     {
         public static void RegisterRoutes(RouteCollection routes)
         {
+            RegisterRoutes(routes, WebApiConfig.IsSurveyApiEnabled());
+        }
+
+        public static void RegisterRoutes(RouteCollection routes, bool surveyApiEnabled)
+        {
             routes.IgnoreRoute("{resource}.axd/{*pathInfo}");
 
-            routes.MapHttpRoute(
-                name: "DefaultApi",
-                routeTemplate: "api/{controller}/{id}",
-                defaults: new { id = RouteParameter.Optional }
-            );
+            // The API dependency resolver and APIKeyHandler are only registered when the API is enabled.
+            if (surveyApiEnabled)
+            {
+                routes.MapHttpRoute(
+                    name: "DefaultApi",
+                    routeTemplate: "api/{controller}/{id}",
+                    defaults: new { id = RouteParameter.Optional }
+                );
+            }
 
             //routes.MapRoute(
             //    name: "Default",

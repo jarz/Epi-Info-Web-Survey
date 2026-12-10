@@ -18,17 +18,22 @@ cross-repository revisions in sync with compatible product changes.
 `eng\Invoke-WebSurveyCiValidation.ps1` is guarded to run only in GitHub Actions
 on a hosted Windows runner. It restores the private legacy framework reference
 assemblies, rebuilds Survey API, Database-Web, and Web Survey in Release, runs
-the 192-test Web Survey unit baseline, and executes offline Edge desktop and
+the 194-test Web Survey unit baseline, and executes offline Edge desktop and
 mobile respondent-layout smokes, Survey Manager form/widget smoke, keyboard
 focus and dialog-dismissal checks, and C3/D3 rendering smoke. It then runs
 synthetic WCF/MVC validation for external and integrated service modes using
 an isolated LocalDB database and temporary HTTPS certificate. Hosted browser
-probes cover survey response entry and manager report/export behavior.
+probes cover survey response entry and manager report/export behavior. The
+hosted probe also exercises the response API against LocalDB: the
+shipped-default `/mvc` site (`SurveyAPIIntegration=false`) must return 404
+without writing, and `/integrated` (enabled) must reject missing, malformed and
+unknown `SurveyId` headers and persist POST, PUT and soft-DELETE requests.
 
 The unit gate checks the exact parameterized test identities in
 [WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the
-192-test total. It includes an in-memory MVC HTTP route/authentication check
-for the response API; this does not establish deployed-service persistence.
+194-test total. It includes an in-memory MVC HTTP route/authentication check
+for the response API and confirms the API route is mapped only when
+`SurveyAPIIntegration` is true.
 Missing, replaced, duplicate, failed and skipped results fail
 the gate, even when a TRX summary claims success. Aborted runs and nonzero
 runner exits also fail. Its

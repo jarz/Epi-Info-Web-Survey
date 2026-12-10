@@ -38,14 +38,15 @@ namespace Epi.Web.MVC
         {
             Epi.Web.Common.Security.Cryptography.ValidateConfiguration();
             AreaRegistration.RegisterAllAreas();
-            if (ConfigurationManager.AppSettings["SurveyAPIIntegration"] != null && ConfigurationManager.AppSettings["SurveyAPIIntegration"].ToString().ToLower() == "true")
+            bool surveyApiEnabled = WebApiConfig.IsSurveyApiEnabled();
+            if (surveyApiEnabled)
             {
                  GlobalConfiguration.Configure(WebApiConfig.Register);
                 GlobalConfiguration.Configuration.MessageHandlers.Add(new APIKeyHandler());
             }
 
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters);
-            RouteConfig.RegisterRoutes(RouteTable.Routes);
+            RouteConfig.RegisterRoutes(RouteTable.Routes, surveyApiEnabled);
             //DisplayModeProvider.Instance.Modes.Insert(0, new DefaultDisplayMode("Android") { ContextCondition = (context => context.Request.UserAgent.IndexOf("Android", StringComparison.OrdinalIgnoreCase) >= 0) });
             //DisplayModeProvider.Instance.Modes.Insert(0, new DefaultDisplayMode("Opera") { ContextCondition = (context => context.Request.UserAgent.IndexOf("Opera Mobi", StringComparison.OrdinalIgnoreCase) >= 0) });
 

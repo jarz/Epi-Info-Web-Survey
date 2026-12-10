@@ -16,6 +16,11 @@ namespace Epi.Web.MVC.App_Start
 {
     public class WebApiConfig
     {
+        public static bool IsSurveyApiEnabled()
+        {
+            return string.Equals(ConfigurationManager.AppSettings["SurveyAPIIntegration"], "true", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static void Register(HttpConfiguration config)
         {
              var container = new UnityContainer();

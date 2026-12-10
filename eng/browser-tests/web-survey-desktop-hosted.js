@@ -136,7 +136,7 @@ async function main() {
                 await page.locator('button[name="Submitbutton"]').click();
                 await page.waitForURL(url => /\/final\//i.test(url.pathname), { timeout: 30000 });
 
-                assert.deepEqual(errors, [], `${application} desktop route must not raise browser errors`);
+                assert.deepEqual(errors, [], `${application} desktop route must not raise browser errors: ${errors.join('; ') || 'none'}`);
                 assert.deepEqual(warnings, [], `${application} desktop route must not emit Migrate warnings: ${warnings.join('; ') || 'none'}`);
                 console.log(`PASS: Web Survey ${application} desktop ${engine} validates, uses datepicker/tooltip/CheckCode dialog, and submits`);
             } finally {

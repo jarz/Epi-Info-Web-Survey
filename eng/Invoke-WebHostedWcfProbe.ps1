@@ -479,6 +479,7 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
             @('OMNITURE_LEVEL_2', 'SyntheticLevel2'),
             @('OMNITURE_LEVEL_3', 'SyntheticLevel3'),
             @('ResponseURL', 'https://synthetic.invalid/responses/'),
+            @('SurveyAPIIntegration', 'false'),
             @('ReportURL', '/mvc/Report/'),
             @('Report_API_URL', '')
         )
@@ -520,6 +521,8 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
     if (-not $isEnter) {
         $integratedConfig.SelectSingleNode("/configuration/appSettings/add[@key='CUSTOM_THEME']").SetAttribute('value', 'BLUE')
         $integratedConfig.SelectSingleNode("/configuration/appSettings/add[@key='ReportURL']").SetAttribute('value', '/integrated/Report/')
+        # /mvc keeps the shipped default so one run covers the response API both disabled and enabled.
+        $integratedConfig.SelectSingleNode("/configuration/appSettings/add[@key='SurveyAPIIntegration']").SetAttribute('value', 'true')
     }
     $integratedConfig.Save((Join-Path $integratedSite 'Web.config'))
 
@@ -652,6 +655,132 @@ public static class $pinName {
         }
         finally { $mvcResponse.Dispose() }
         Write-Output "PASS: hosted $Product MVC $($mode[1]) mode reads synthetic data"
+    }
+    if (-not $isEnter) {
+        function Invoke-ResponseApi($application, $method, $surveyHeader, $body) {
+            $request = [Net.HttpWebRequest]::Create("http://localhost:$httpPort/$application/api/SurveyResponseApi")
+            $request.Proxy = $null
+            $request.Timeout = 30000
+            $request.AllowAutoRedirect = $false
+            $request.Method = $method
+            $request.Accept = 'application/json'
+            if ($null -ne $surveyHeader) { $request.Headers.Add('SurveyId', $surveyHeader) }
+            $bytes = [Text.Encoding]::UTF8.GetBytes($body)
+            $request.ContentType = 'application/json; charset=utf-8'
+            $request.ContentLength = $bytes.Length
+            $stream = $request.GetRequestStream()
+            try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+            try { $response = $request.GetResponse() }
+            catch [Net.WebException] {
+                if (-not $_.Exception.Response) { throw }
+                $response = $_.Exception.Response
+            }
+            try {
+                $reader = New-Object IO.StreamReader $response.GetResponseStream()
+                try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+                return [pscustomobject]@{ Status = [int]$response.StatusCode; Location = $response.Headers['Location']; Body = $text }
+            }
+            finally { $response.Dispose() }
+        }
+        function Get-ApiResponseRows([guid]$apiResponseId) {
+            $connection = New-Object System.Data.SqlClient.SqlConnection $ado
+            try {
+                $connection.Open()
+                $command = $connection.CreateCommand()
+                $command.CommandText = 'SELECT SurveyId, StatusId, RecordSourceId, CONVERT(nvarchar(max), ResponseXML) FROM dbo.SurveyResponse WHERE ResponseId = @responseId'
+                [void]$command.Parameters.AddWithValue('@responseId', $apiResponseId)
+                $reader = $command.ExecuteReader()
+                try {
+                    $rows = @()
+                    while ($reader.Read()) {
+                        $rows += [pscustomobject]@{
+                            SurveyId = $reader.GetGuid(0)
+                            StatusId = $reader.GetInt32(1)
+                            RecordSourceId = if ($reader.IsDBNull(2)) { $null } else { $reader.GetInt32(2) }
+                            Xml = $reader.GetString(3)
+                        }
+                    }
+                    return ,$rows
+                }
+                finally { $reader.Dispose() }
+            }
+            finally { $connection.Dispose() }
+        }
+        function Assert-ApiResult($label, $result, [int]$expectedStatus, [string]$bodyPattern) {
+            if ($result.Status -ne $expectedStatus -or ($bodyPattern -and $result.Body -notmatch $bodyPattern)) {
+                $body = if ($result.Body.Length -gt 400) { $result.Body.Substring(0, 400) } else { $result.Body }
+                throw "Response API $label returned HTTP $($result.Status) (expected $expectedStatus): $body"
+            }
+        }
+        function Assert-ApiRow($label, [guid]$rowId, [int]$expectedStatusId, [string]$expectedAnswer) {
+            $rows = Get-ApiResponseRows $rowId
+            if ($rows.Count -ne 1) { throw "Response API $label left $($rows.Count) rows for $rowId (expected 1)." }
+            $row = $rows[0]
+            $answer = ([xml]$row.Xml).SelectSingleNode("//ResponseDetail[@QuestionName='Question1']")
+            if ($row.SurveyId -ne [guid]$surveyId -or $row.StatusId -ne $expectedStatusId -or $row.RecordSourceId -ne 3 -or -not $answer -or $answer.InnerText -ne $expectedAnswer) {
+                throw "Response API $label stored survey $($row.SurveyId), status $($row.StatusId), source $($row.RecordSourceId), answer '$($answer.InnerText)' (expected status $expectedStatusId, source 3, answer '$expectedAnswer')."
+            }
+        }
+        function New-ApiBody($idName, $id, $answer) { "{`"$idName`":`"$id`",`"Question1`":`"$answer`"}" }
+
+        $disabledId = [guid]::NewGuid()
+        foreach ($method in 'POST', 'PUT', 'DELETE') {
+            Assert-ApiResult "/mvc $method with the API disabled" (Invoke-ResponseApi 'mvc' $method $surveyId (New-ApiBody 'responseid' $disabledId 'API disabled answer')) 404
+        }
+        Assert-ApiResult '/mvc POST without a SurveyId header' (Invoke-ResponseApi 'mvc' 'POST' $null (New-ApiBody 'responseid' $disabledId 'API disabled answer')) 404
+        if ((Get-ApiResponseRows $disabledId).Count -ne 0) { throw 'Response API wrote a row while SurveyAPIIntegration was false.' }
+        Write-Output "PASS: hosted $Product response API is unrouted (404) and writes nothing when SurveyAPIIntegration is false"
+
+        $createdId = [guid]::NewGuid()
+        Assert-ApiResult 'POST without a SurveyId header' (Invoke-ResponseApi 'integrated' 'POST' $null (New-ApiBody 'responseid' $createdId 'API created answer')) 400 'Access denied'
+        Assert-ApiResult 'POST with a malformed SurveyId' (Invoke-ResponseApi 'integrated' 'POST' 'not-a-guid' (New-ApiBody 'responseid' $createdId 'API created answer')) 401 'Authentication failed'
+        Assert-ApiResult 'POST with an unknown SurveyId' (Invoke-ResponseApi 'integrated' 'POST' ([guid]::NewGuid().ToString()) (New-ApiBody 'responseid' $createdId 'API created answer')) 401 'Authentication failed'
+        if ((Get-ApiResponseRows $createdId).Count -ne 0) { throw 'Response API wrote a row for an unauthenticated request.' }
+        Write-Output "PASS: hosted $Product response API rejects missing (400), malformed (401) and unknown (401) SurveyId headers without writing"
+
+        $created = Invoke-ResponseApi 'integrated' 'POST' $surveyId (New-ApiBody 'responseid' $createdId 'API created answer')
+        Assert-ApiResult 'POST create' $created 201
+        $createdBody = $created.Body | ConvertFrom-Json
+        if ($created.Location -notlike "*/integrated/api/SurveyResponseApi/$createdId" -or $createdBody.Status -ne 'Success' -or $createdBody.SurveyResponseID -ne "$createdId" -or -not $createdBody.SurveyResponsePassCode) {
+            throw "Response API POST create returned Location '$($created.Location)' and body $($created.Body)."
+        }
+        Assert-ApiRow 'POST create' $createdId 3 'API created answer'
+        Assert-ApiResult 'repeat POST' (Invoke-ResponseApi 'integrated' 'POST' $surveyId (New-ApiBody 'responseid' $createdId 'API repeated answer')) 403 'Response not generated'
+        Assert-ApiRow 'repeat POST' $createdId 3 'API created answer'
+        Write-Output "PASS: hosted $Product response API POST persists a completed answer (201) and refuses to overwrite it (403)"
+
+        $updated = Invoke-ResponseApi 'integrated' 'PUT' $surveyId (New-ApiBody 'id' $createdId 'API updated answer')
+        Assert-ApiResult 'PUT update' $updated 200
+        if (($updated.Body | ConvertFrom-Json).Status -ne 'Success' -or $updated.Location -notlike "*/integrated/api/SurveyResponseApi/$createdId") {
+            throw "Response API PUT update returned Location '$($updated.Location)' and body $($updated.Body)."
+        }
+        Assert-ApiRow 'PUT update' $createdId 3 'API updated answer'
+        $putCreatedId = [guid]::NewGuid()
+        $putCreated = Invoke-ResponseApi 'integrated' 'PUT' $surveyId (New-ApiBody 'responseid' $putCreatedId 'API put created answer')
+        Assert-ApiResult 'PUT create' $putCreated 201
+        if (($putCreated.Body | ConvertFrom-Json).Status -ne 'Created') { throw "Response API PUT create returned body $($putCreated.Body)." }
+        Assert-ApiRow 'PUT create' $putCreatedId 3 'API put created answer'
+        Write-Output "PASS: hosted $Product response API PUT updates an existing answer (200) and creates a missing one (201)"
+
+        # Soft delete writes StatusId 0, which needs a lk_Status row that the shipped schema does not seed.
+        $connection = New-Object System.Data.SqlClient.SqlConnection $ado
+        try {
+            $connection.Open()
+            $command = $connection.CreateCommand()
+            $command.CommandText = "IF NOT EXISTS (SELECT 1 FROM dbo.lk_Status WHERE StatusId = 0) INSERT dbo.lk_Status(StatusId, Status) VALUES (0, 'Synthetic deleted')"
+            [void]$command.ExecuteNonQuery()
+        }
+        finally { $connection.Dispose() }
+        Assert-ApiResult 'DELETE' (Invoke-ResponseApi 'integrated' 'DELETE' $surveyId "{`"responseid`":`"$createdId`"}") 200 'Response Deleted\.'
+        Assert-ApiRow 'DELETE' $createdId 0 'API updated answer'
+        $unknownId = [guid]::NewGuid()
+        Assert-ApiResult 'DELETE of an unknown response' (Invoke-ResponseApi 'integrated' 'DELETE' $surveyId "{`"responseid`":`"$unknownId`"}") 403 'Response does not exist'
+        if ((Get-ApiResponseRows $unknownId).Count -ne 0) { throw 'Response API DELETE of an unknown response created a row.' }
+        Write-Output "PASS: hosted $Product response API DELETE soft-deletes (200, StatusId 0, XML kept) and rejects unknown ids (403)"
+        # Legacy behaviour: PUT on a soft-deleted response revives it.
+        Assert-ApiResult 'PUT after DELETE' (Invoke-ResponseApi 'integrated' 'PUT' $surveyId (New-ApiBody 'responseid' $createdId 'API revived answer')) 200
+        Assert-ApiRow 'PUT after DELETE' $createdId 3 'API revived answer'
+        Write-Output "PASS: hosted $Product response API PUT revives a soft-deleted response (200, StatusId 3)"
     }
     $viewTargets = if ($isEnter) {
         # Alternate views at the same URL to catch view-location cache leakage between requests.
@@ -1020,9 +1149,13 @@ WHERE ResponseId = @responseId
 
         foreach ($browserEngine in $DesktopBrowserEngines) {
             [Environment]::SetEnvironmentVariable('BROWSER_ENGINE', $browserEngine, 'Process')
-            $desktopBrowserOutput = @(& $nodeCommand.Source $desktopBrowserProbe "http://localhost:$httpPort" $surveyId 2>&1)
-            $desktopBrowserOutput | ForEach-Object { Write-Output $_ }
+            $desktopBrowserOutput = & {
+                # Windows PowerShell turns redirected stderr into a terminating error under Stop, discarding the probe's diagnostics.
+                $ErrorActionPreference = 'Continue'
+                & $nodeCommand.Source $desktopBrowserProbe "http://localhost:$httpPort" $surveyId 2>&1 | ForEach-Object { "$_" }
+            }
             $desktopBrowserExitCode = $LASTEXITCODE
+            $desktopBrowserOutput | ForEach-Object { Write-Output $_ }
             if ($desktopBrowserExitCode -ne 0) {
                 throw "Web Survey desktop $browserEngine browser probe failed ($desktopBrowserExitCode)."
             }
@@ -1083,9 +1216,12 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
 
         foreach ($browserEngine in $DesktopBrowserEngines) {
             [Environment]::SetEnvironmentVariable('BROWSER_ENGINE', $browserEngine, 'Process')
-            $managerBrowserOutput = @($managerKey | & $nodeCommand.Source $managerBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
-            $managerBrowserOutput | ForEach-Object { Write-Output $_ }
+            $managerBrowserOutput = & {
+                $ErrorActionPreference = 'Continue'
+                $managerKey | & $nodeCommand.Source $managerBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1 | ForEach-Object { "$_" }
+            }
             $managerBrowserExitCode = $LASTEXITCODE
+            $managerBrowserOutput | ForEach-Object { Write-Output $_ }
             if ($managerBrowserExitCode -ne 0) {
                 throw "Web Survey hosted manager report/export probe failed in $browserEngine ($managerBrowserExitCode)."
             }

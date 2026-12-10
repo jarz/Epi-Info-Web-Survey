@@ -9,10 +9,12 @@ using Epi.Web.MVC.MessageHandlers;
 using Epi.Web.MVC.Models;
 using Epi.Web.MVC.Repositories.Core;
 using Epi.Web.MVC.Resolver;
+using Epi.Web.MVC.Test.Fakes;
 using Microsoft.Practices.Unity;
 using NUnit.Framework;
 using System.Web.Http;
 using System.Web.Http.Routing;
+using System.Web.Routing;
 
 namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
 {
@@ -225,6 +227,35 @@ namespace Epi.Web.MVC.Test.Controllers.SurveyResponseApiController_Tests
                 Assert.That(response.StatusCode, Is.EqualTo(expectedStatus));
                 Assert.That(repository.CreatedResponse, Is.Null);
             }
+        }
+
+        [Test]
+        public void Mvc_Routes_Omit_The_Api_Route_When_Survey_Api_Integration_Is_Disabled()
+        {
+            var routes = new RouteCollection();
+            RouteConfig.RegisterRoutes(routes, false);
+
+            Assert.That(routes["DefaultApi"], Is.Null);
+            Assert.That(routes.GetRouteData(ApiRouteContext()), Is.Null);
+        }
+
+        [Test]
+        public void Mvc_Routes_Map_The_Api_Route_When_Survey_Api_Integration_Is_Enabled()
+        {
+            var routes = new RouteCollection();
+            RouteConfig.RegisterRoutes(routes, true);
+
+            var data = routes.GetRouteData(ApiRouteContext());
+
+            Assert.That(data, Is.Not.Null);
+            Assert.That(data.Route, Is.SameAs(routes["DefaultApi"]));
+            Assert.That(data.Values["controller"], Is.EqualTo("SurveyResponseApi"));
+        }
+
+        private static FakeHttpContext ApiRouteContext()
+        {
+            const string app = "/synthetic-app";
+            return new FakeHttpContext("http://localhost" + app + "/api/SurveyResponseApi", ControllerTestContext.DesktopUserAgent, false, app);
         }
 
         private static HttpMethod GetMethod(string action)
