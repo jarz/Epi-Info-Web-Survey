@@ -163,8 +163,10 @@
         overflow: auto;
     }
 
-
-
+    .contentContainer .btn-primary[value="Browse"] {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
 
     [disabled] {
         color: #737882;
@@ -1525,14 +1527,15 @@
             <div class="col-lg-9">
                 <h1 style="text-indent: 0 !important; font-family:Segoe UI !important;">
 
-                    <img src="~/Content/images/ei_logomark_wht_outln_50px.png" /> Epi Info™ Web Survey
+                    <img src="~/Content/images/ei_logomark_wht_outln_50px.png" alt="" /> Epi Info™ Web Survey
                 </h1>
             </div>
             @if (Model.IsValidOrg && !string.IsNullOrEmpty(Model.OrgName))
             {
                 <div class="col-lg-3">
 
-                    Organization:<select id="OrgName" name="OrgName" style="width:250px; color:black" onchange="ChangeOrg('OrgName')">
+                    <label for="OrgName">Organization:</label>
+                    <select id="OrgName" name="OrgName" style="width:250px; color:black" onchange="ChangeOrg('OrgName')">
                         <option value="0">  @Model.OrgName</option>
                         <option value="1" style="color:blue;text-decoration:underline !important;">Change Organization</option>
                     </select>
@@ -1709,7 +1712,7 @@
                             <p id="RequiredLable" class="requiredField">* indicates required fields</p>
                             <div class="accountdiv col-md-10">
                                 <div>
-                                    <label class="accountlabel" id="FilePath"><span style="color:#900000;">*</span> Excel based survey:</label> <a onclick="OpenFile()" style="text-decoration:none!important; font-size:14px" href="~/Content/Text/Survey.xlsx">Excel Template</a><br>
+                                    <label class="accountlabel" id="FilePath" for="Path"><span style="color:#900000;">*</span> Excel based survey:</label> <a onclick="OpenFile()" style="text-decoration:none!important; font-size:14px" href="~/Content/Text/Survey.xlsx">Excel Template</a><br>
                                     @*<input id="Path" class="Account" type="text" value=""   >*@
 
                                 <div class="field" style="margin: unset !important ; height:29px;">
@@ -1728,7 +1731,7 @@
                                     <br>
                                     <div>
 
-                                        <label class="accountlabel" id="SurveyNamelabel"><span style="color:#900000;">*</span> Survey Name:</label><br>
+                                        <label class="accountlabel" id="SurveyNamelabel" for="SurveyName"><span style="color:#900000;">*</span> Survey Name:</label><br>
                                          
                                             @Html.TextBoxFor(m => m.SurveyName, new { @class = "Account" }) <br>
                                          
@@ -1737,7 +1740,7 @@
                                         <br>
                                         <div>
 
-                                            <label style="text-align:left" class="accountlabel" id="SurveyNamelabel"><span style="color:#900000;">*</span> End Date:</label><br>
+                                            <label style="text-align:left" class="accountlabel" id="EndDateLabel" for="EndDate"><span style="color:#900000;">*</span> End Date:</label><br>
                                             
                                                 @Html.TextBoxFor(m => m.EndDate, new { @class = " Account validate[required,custom[date]]  datepicker" }) <br>
                                           

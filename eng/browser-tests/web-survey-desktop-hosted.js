@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { launchBrowser } = require('./launch-browser');
+const { assertAccessible } = require('./assert-accessible');
 
 const syntheticMetricScripts = new Map([
     ['https://synthetic.invalid/metrics/topic.js',
@@ -58,6 +59,7 @@ async function main() {
                 const homeUrl = new URL(`/${application}/Home/${encodeURIComponent(surveyId)}`, baseUrl);
                 const homeResponse = await page.goto(homeUrl.toString(), { waitUntil: 'domcontentloaded' });
                 assert.equal(homeResponse && homeResponse.status(), 200, `${application} desktop Home should load`);
+                await assertAccessible(page, `Web Survey ${application} landing in ${engine}`);
                 await Promise.all([
                     page.waitForURL(url => /\/survey\//i.test(url.pathname), { timeout: 30000 }),
                     page.locator('#beginsurvey').click()
@@ -69,6 +71,7 @@ async function main() {
                     answer.waitFor({ state: 'visible', timeout: 30000 }),
                     dateAnswer.waitFor({ state: 'visible', timeout: 30000 })
                 ]);
+                await assertAccessible(page, `Web Survey ${application} response form in ${engine}`);
 
                 const plugins = await page.evaluate(() => ({
                     jquery: jQuery.fn.jquery,

@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { launchBrowser } = require('./launch-browser');
+const { assertAccessible } = require('./assert-accessible');
 
 function parseCsv(text) {
     const rows = [];
@@ -85,6 +86,7 @@ async function main() {
                 const managerUrl = new URL(`/${application}/SurveyManager/Index`, baseUrl);
                 const managerResponse = await page.goto(managerUrl.toString(), { waitUntil: 'domcontentloaded' });
                 assert.equal(managerResponse && managerResponse.status(), 200, `${application} Survey Manager should load`);
+                await assertAccessible(page, `Web Survey ${application} manager in ${engine}`);
                 const managerScripts = await page.evaluate(() => ({
                     jquery: window.jQuery && window.jQuery.fn.jquery,
                     jqueryMigrate: window.jQuery && window.jQuery.migrateVersion,
@@ -227,6 +229,8 @@ async function main() {
                 const reportPage = await popupPromise;
                 await reportPage.waitForLoadState('domcontentloaded');
                 await reportPage.locator('#synthetic-report-fixture').waitFor({ state: 'visible' });
+                await reportPage.locator('#piechart0 svg .c3-arc').first().waitFor({ state: 'visible' });
+                await assertAccessible(reportPage, `Web Survey ${application} report in ${engine}`);
                 assert.equal(await reportPage.locator('#synthetic-report-fixture').textContent(),
                     'Synthetic hosted report fixture');
                 const scripts = await reportPage.evaluate(() => ({
