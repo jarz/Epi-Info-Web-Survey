@@ -46,6 +46,7 @@ $packageLayout = & (Join-Path $PSScriptRoot 'Get-WebTestPackageLayout.ps1') -Pro
 $adapterPath = $packageLayout.AdapterPath
 
 New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
+$OutputDirectory = (Resolve-Path -LiteralPath $OutputDirectory).ProviderPath
 $solutionRestoreLog = Join-Path $OutputDirectory "websurvey-solution-restore-$timestamp.log"
 $testRestoreLog = Join-Path $OutputDirectory "websurvey-tests-restore-$timestamp.log"
 $buildLog = Join-Path $OutputDirectory "websurvey-tests-build-$timestamp.log"
