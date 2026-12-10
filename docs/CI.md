@@ -18,7 +18,7 @@ cross-repository revisions in sync with compatible product changes.
 `eng\Invoke-WebSurveyCiValidation.ps1` is guarded to run only in GitHub Actions
 on a hosted Windows runner. It restores the private legacy framework reference
 assemblies, rebuilds Survey API, Database-Web, and Web Survey in Release, runs
-the 172-test Web Survey unit baseline, and executes offline Edge desktop and
+the 188-test Web Survey unit baseline, and executes offline Edge desktop and
 mobile respondent-layout smokes, Survey Manager form/widget smoke, keyboard
 focus and dialog-dismissal checks, and C3/D3 rendering smoke. It then runs
 synthetic WCF/MVC validation for external and integrated service modes using
@@ -27,7 +27,7 @@ probes cover survey response entry and manager report/export behavior.
 
 The unit gate checks the exact parameterized test identities in
 [WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the
-172-test total. Missing, replaced, duplicate, failed and skipped results fail
+188-test total. Missing, replaced, duplicate, failed and skipped results fail
 the gate, even when a TRX summary claims success. Aborted runs and nonzero
 runner exits also fail. Its
 [failure-mode tests](../eng/tests/Test-WebSurveyTestResults.ps1) run before the

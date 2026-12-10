@@ -37,7 +37,7 @@ $packageDirectory = Join-Path $webSurveyDirectory 'packages'
 $binaryDirectory = $BinaryDirectory.TrimEnd('\', '/') + '\'
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
 # Review this total together with the exact identities in WebSurveyTestBaseline.json.
-$expectedTotal = 172
+$expectedTotal = 188
 
 foreach ($path in @($solution, $project)) {
     if (-not (Test-Path $path)) { throw "Required Web Survey test input does not exist: $path" }

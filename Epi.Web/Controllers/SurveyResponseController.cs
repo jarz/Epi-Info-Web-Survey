@@ -45,7 +45,8 @@ namespace Epi.Web.Controllers
             };
             try
             {
-                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings);
+                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings)
+                    ?? new Dictionary<string, string>();
             }
             catch (Exception ex)
             {
@@ -103,7 +104,8 @@ namespace Epi.Web.Controllers
             };
             try
             {
-                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings);
+                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings)
+                    ?? new Dictionary<string, string>();
             }
             catch (Exception ex)
             {
@@ -169,7 +171,8 @@ namespace Epi.Web.Controllers
             };
             try
             {
-                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings);
+                keyvalupair = JsonConvert.DeserializeObject<Dictionary<string, string>>(value, settings)
+                    ?? new Dictionary<string, string>();
             }
             catch (Exception ex)
             {
