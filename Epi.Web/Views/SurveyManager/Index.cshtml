@@ -1339,26 +1339,29 @@
     function convertToCSV(objArray)
     {
         var array = typeof objArray != 'object' ? JSON.parse(objArray) : objArray;
+        var str = '';
+        var columns = [];
 
-    var str = '';
-
-    for (var i = 0; i < array.length; i++) {
-        var line = '';
-
-        for (var index in array[i]) {
-         //  alert(index)
-            if (line != '') line += ','
-
-           line += array[i][index];
-            //line += `\"${array[i][index]}\"`;
-              // line +="\"" + array[i][index] + "\"";
+        if (array.length > 0) {
+            for (var key in array[0]) {
+                columns.push(key);
+            }
         }
 
-        str += line + '\r\n';
-    }
+        for (var i = 0; i < array.length; i++) {
+            var line = '';
 
-    return str;
-  }
+            for (var index = 0; index < columns.length; index++) {
+                if (index > 0) line += ',';
+                var value = array[i][columns[index]] == null ? '' : String(array[i][columns[index]]);
+                line += '"' + value.replace(/"/g, '""') + '"';
+            }
+
+            str += line + '\r\n';
+        }
+
+        return str;
+    }
 
     function exportCSVFile(headers, items, fileTitle) {
 

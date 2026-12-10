@@ -4,6 +4,45 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { launchBrowser } = require('./launch-browser');
 
+function parseCsv(text) {
+    const rows = [];
+    let row = [];
+    let field = '';
+    let quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const character = text[i];
+        if (quoted) {
+            if (character === '"' && text[i + 1] === '"') {
+                field += '"';
+                i++;
+            } else if (character === '"') {
+                quoted = false;
+            } else {
+                field += character;
+            }
+        } else if (character === '"' && field === '') {
+            quoted = true;
+        } else if (character === ',') {
+            row.push(field);
+            field = '';
+        } else if (character === '\r' || character === '\n') {
+            if (character === '\r' && text[i + 1] === '\n') i++;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+        } else {
+            field += character;
+        }
+    }
+    assert.equal(quoted, false, 'CSV must not end inside a quoted field');
+    if (row.length || field) {
+        row.push(field);
+        rows.push(row);
+    }
+    return rows;
+}
+
 async function main() {
     const [baseUrl, surveyId, reportId] = process.argv.slice(2);
     assert.ok(baseUrl && surveyId && reportId,
@@ -94,6 +133,25 @@ async function main() {
                     return valid;
                 });
                 assert.equal(validationPassed, true, `${application} manager validation should accept filled fields`);
+                const specialCsv = await page.evaluate(() => convertToCSV([{
+                    Comma: 'Comma',
+                    Quote: 'Quote',
+                    Multiline: 'Multiline',
+                    Empty: 'Empty'
+                }, {
+                    Comma: 'one,two',
+                    Quote: 'say "yes"',
+                    Multiline: 'first\r\nsecond',
+                    Empty: null
+                }, {
+                    Comma: 'next row',
+                    Extra: 'not exported'
+                }]));
+                assert.deepEqual(parseCsv(specialCsv), [
+                    ['Comma', 'Quote', 'Multiline', 'Empty'],
+                    ['one,two', 'say "yes"', 'first\r\nsecond', ''],
+                    ['next row', '', '', '']
+                ], `${application} CSV should preserve commas, quotes, line breaks and empty values`);
 
                 const timepickerResult = await page.evaluate(() => {
                     const $ = window.jQuery;
@@ -239,8 +297,17 @@ async function main() {
                 const downloadPath = await download.path();
                 assert.ok(downloadPath, 'The response CSV should be available for inspection');
                 const csv = fs.readFileSync(downloadPath, 'utf8');
-                assert.ok(csv.includes('MetaData_ResponseId'), 'The CSV should include response metadata columns');
-                assert.ok(csv.includes('Android browser synthetic answer'), 'The CSV should include the persisted synthetic answer');
+                const rows = parseCsv(csv);
+                assert.ok(rows.length > 1, `${application} response CSV should include data rows`);
+                const headers = rows[0];
+                assert.ok(headers.includes('MetaData_ResponseId'), 'The CSV should include response metadata columns');
+                const questionIndex = headers.indexOf('Question1');
+                assert.notEqual(questionIndex, -1, 'The CSV should include the Question1 column');
+                assert.ok(rows.slice(1).every(row => row.length === headers.length),
+                    `${application} CSV rows should match the header column count`);
+                assert.equal(rows.slice(1).filter(row =>
+                    row[questionIndex] === 'Android browser synthetic answer').length, 2,
+                `${application} CSV should contain exactly the two persisted mobile responses`);
                 console.log(`PASS: Web Survey ${application} ${engine} manager downloads synthetic responses as CSV`);
             } finally {
                 await context.close();
