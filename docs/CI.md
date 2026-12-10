@@ -84,8 +84,20 @@ node .\eng\browser-tests\web-survey-c3-smoke.js
 ```
 
 The full hosted validation wrapper intentionally refuses to run outside a
-GitHub-hosted Windows runner. The Workspace build guide documents the separate
-Survey API validation lane.
+GitHub-hosted Windows runner. For a local synthetic hosted run, the separate
+`eng\Invoke-WebHostedWcfProbe.ps1` reads an existing HTTPS binding and uses an
+isolated LocalDB fixture; it does not create or repair machine-wide bindings.
+The default desktop browser is Edge. `-DesktopBrowserEngines` can extend the
+desktop survey-entry and manager/report/export journeys to Firefox and WebKit;
+the Android-emulated journey remains Edge. For example, with Release artifacts,
+browser dependencies, and a valid binding already available on port 44302:
+
+```powershell
+.\eng\Invoke-WebHostedWcfProbe.ps1 -Product WebSurvey -HttpsPort 44302 `
+    -DesktopBrowserEngines @('edge','firefox','webkit')
+```
+
+The Workspace build guide documents the separate Survey API validation lane.
 
 ## Updating the unit identity baseline
 

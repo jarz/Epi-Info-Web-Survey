@@ -9,7 +9,11 @@ param(
 
     [string]$BinaryDirectory,
     [string]$PublishedMvcDirectory,
-    [string]$PublishedWcfDirectory
+    [string]$PublishedWcfDirectory,
+
+    # Engines used for hosted desktop entry and manager/report/export probes; mobile emulation remains Edge.
+    [ValidateSet('edge', 'firefox', 'webkit')]
+    [string[]]$DesktopBrowserEngines = @('edge')
 )
 
 $ErrorActionPreference = 'Stop'
@@ -100,6 +104,7 @@ $database = $null
 $fixtureDirectory = $null
 $previousCallback = [Net.ServicePointManager]::ServerCertificateValidationCallback
 $oldKey = [Environment]::GetEnvironmentVariable('EPI_SYNTHETIC_WCF_KEY', 'Process')
+$oldBrowserEngine = [Environment]::GetEnvironmentVariable('BROWSER_ENGINE', 'Process')
 
 try {
     $output = @(& $windowsPowerShell -NoLogo -NoProfile -ExecutionPolicy Bypass -File $databaseProbe -KeepDatabase 2>&1)
@@ -1013,28 +1018,34 @@ WHERE ResponseId = @responseId
             throw "Web Survey Android mobile-browser probe failed ($browserExitCode)."
         }
 
-        $desktopBrowserOutput = @(& $nodeCommand.Source $desktopBrowserProbe "http://localhost:$httpPort" $surveyId 2>&1)
-        $desktopBrowserOutput | ForEach-Object { Write-Output $_ }
-        $desktopBrowserExitCode = $LASTEXITCODE
-        if ($desktopBrowserExitCode -ne 0) {
-            throw "Web Survey desktop browser probe failed ($desktopBrowserExitCode)."
+        foreach ($browserEngine in $DesktopBrowserEngines) {
+            [Environment]::SetEnvironmentVariable('BROWSER_ENGINE', $browserEngine, 'Process')
+            $desktopBrowserOutput = @(& $nodeCommand.Source $desktopBrowserProbe "http://localhost:$httpPort" $surveyId 2>&1)
+            $desktopBrowserOutput | ForEach-Object { Write-Output $_ }
+            $desktopBrowserExitCode = $LASTEXITCODE
+            if ($desktopBrowserExitCode -ne 0) {
+                throw "Web Survey desktop $browserEngine browser probe failed ($desktopBrowserExitCode)."
+            }
         }
 
         $connection = New-Object System.Data.SqlClient.SqlConnection $ado
         try {
             $connection.Open()
-            $command = $connection.CreateCommand()
-            $command.CommandText = @'
+            foreach ($browserEngine in $DesktopBrowserEngines) {
+                $command = $connection.CreateCommand()
+                $command.CommandText = @'
 SELECT COUNT(*)
 FROM dbo.SurveyResponse
 WHERE SurveyId = @surveyId AND StatusId = 3
-  AND CONVERT(nvarchar(max), ResponseXML) LIKE N'%Desktop browser synthetic answer%'
+  AND CONVERT(nvarchar(max), ResponseXML) LIKE @answer
 '@
-            [void]$command.Parameters.AddWithValue('@surveyId', [guid]$surveyId)
-            if ([int]$command.ExecuteScalar() -ne 2) {
-                throw 'Desktop browser submissions were not persisted in both service modes.'
+                [void]$command.Parameters.AddWithValue('@surveyId', [guid]$surveyId)
+                [void]$command.Parameters.AddWithValue('@answer', "%Desktop $browserEngine synthetic answer%")
+                if ([int]$command.ExecuteScalar() -ne 2) {
+                    throw "Desktop $browserEngine browser submissions were not persisted in both service modes."
+                }
+                Write-Output "PASS: Web Survey desktop $browserEngine submissions persist in both service modes"
             }
-            Write-Output 'PASS: Web Survey desktop browser submissions persist in both service modes'
         }
         finally { $connection.Dispose() }
 
@@ -1070,11 +1081,14 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
         }
         finally { $connection.Dispose() }
 
-        $managerBrowserOutput = @($managerKey | & $nodeCommand.Source $managerBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
-        $managerBrowserExitCode = $LASTEXITCODE
-        $managerBrowserOutput | ForEach-Object { Write-Output $_ }
-        if ($managerBrowserExitCode -ne 0) {
-            throw "Web Survey hosted manager report/export probe failed ($managerBrowserExitCode)."
+        foreach ($browserEngine in $DesktopBrowserEngines) {
+            [Environment]::SetEnvironmentVariable('BROWSER_ENGINE', $browserEngine, 'Process')
+            $managerBrowserOutput = @($managerKey | & $nodeCommand.Source $managerBrowserProbe "http://localhost:$httpPort" $surveyId $reportId 2>&1)
+            $managerBrowserOutput | ForEach-Object { Write-Output $_ }
+            $managerBrowserExitCode = $LASTEXITCODE
+            if ($managerBrowserExitCode -ne 0) {
+                throw "Web Survey hosted manager report/export probe failed in $browserEngine ($managerBrowserExitCode)."
+            }
         }
     }
 
@@ -1176,6 +1190,7 @@ WHERE child.SurveyId = @childId AND parent.SurveyId = @parentId
 }
 finally {
     [Environment]::SetEnvironmentVariable('EPI_SYNTHETIC_WCF_KEY', $oldKey, 'Process')
+    [Environment]::SetEnvironmentVariable('BROWSER_ENGINE', $oldBrowserEngine, 'Process')
     [Net.ServicePointManager]::ServerCertificateValidationCallback = $previousCallback
     try {
         if ($process -and -not $process.HasExited) {

@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 const syntheticMetricScripts = new Map([
     ['https://synthetic.invalid/metrics/topic.js',
@@ -11,9 +11,12 @@ const syntheticMetricScripts = new Map([
 ]);
 
 async function createDesktopContext(browser) {
+    const engine = process.env.BROWSER_ENGINE || 'edge';
     const context = await browser.newContext({
         serviceWorkers: 'block',
-        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36',
+        ...(engine === 'edge' ? {
+            userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
+        } : {}),
         viewport: { width: 1365, height: 900 }
     });
     await context.route('**/*', route => {
@@ -35,7 +38,8 @@ async function main() {
     const [baseUrl, surveyId] = process.argv.slice(2);
     assert.ok(baseUrl && surveyId, 'Expected the hosted site URL and synthetic survey ID');
 
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const engine = process.env.BROWSER_ENGINE || 'edge';
+    const browser = await launchBrowser();
     try {
         for (const application of ['mvc', 'integrated']) {
             const context = await createDesktopContext(browser);
@@ -110,7 +114,7 @@ async function main() {
                 await dialog.locator('#SimpleDialogBoxButton').click();
                 await dialog.waitFor({ state: 'hidden', timeout: 10000 });
 
-                await answer.fill('Desktop browser synthetic answer');
+                await answer.fill(`Desktop ${engine} synthetic answer`);
                 await dateAnswer.evaluate(input =>
                     jQuery(input).datepicker('setDate', new Date(2026, 11, 8)));
                 await page.locator('button[name="Submitbutton"]').click();
@@ -118,7 +122,7 @@ async function main() {
 
                 assert.deepEqual(errors, [], `${application} desktop route must not raise browser errors`);
                 assert.deepEqual(warnings, [], `${application} desktop route must not emit Migrate warnings: ${warnings.join('; ') || 'none'}`);
-                console.log(`PASS: Web Survey ${application} desktop Edge validates, uses datepicker/tooltip/CheckCode dialog, and submits`);
+                console.log(`PASS: Web Survey ${application} desktop ${engine} validates, uses datepicker/tooltip/CheckCode dialog, and submits`);
             } finally {
                 await context.close();
             }

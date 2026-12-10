@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 async function main() {
     const [baseUrl, surveyId, reportId] = process.argv.slice(2);
@@ -14,7 +14,8 @@ async function main() {
     const managerKey = fs.readFileSync(0, 'utf8').trim();
     assert.ok(managerKey, 'Expected the temporary manager credential on stdin');
 
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const engine = process.env.BROWSER_ENGINE || 'edge';
+    const browser = await launchBrowser();
     try {
         for (const application of ['mvc', 'integrated']) {
             const context = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block' });
@@ -132,11 +133,11 @@ async function main() {
                 }, templateBase64);
                 assert.equal(template.length, 1, `${application} template should contain one header row`);
                 assert.ok(template[0].includes('Question2'), `${application} template should include the requested field`);
-                console.log(`PASS: Web Survey ${application} manager page loads`);
+                console.log(`PASS: Web Survey ${application} ${engine} manager page loads`);
 
                 await page.locator('a.SurveyReportsExpand').click();
                 await page.locator('#SurveyReportsDiv').waitFor({ state: 'visible' });
-                console.log(`PASS: Web Survey ${application} report section opens`);
+                console.log(`PASS: Web Survey ${application} ${engine} report section opens`);
                 const reportListResponsePromise = page.waitForResponse(response =>
                     response.url().includes('/SurveyManager/GetSurveyReportList'));
                 await page.locator('select.Report').selectOption(surveyId);
@@ -149,7 +150,7 @@ async function main() {
                     `${application} report URL should reference the synthetic report`);
                 const reportRow = page.locator('#ReportTable tr').nth(1);
                 await reportRow.waitFor({ state: 'visible' });
-                console.log(`PASS: Web Survey ${application} report list renders`);
+                console.log(`PASS: Web Survey ${application} ${engine} report list renders`);
                 assert.match(await reportRow.innerText(), /Synthetic hosted report/);
                 assert.match(await reportRow.innerText(), /\b1\b/);
 
@@ -222,7 +223,7 @@ async function main() {
                 );
                 assert.deepEqual(reportErrors, [], `${application} report should not raise browser errors`);
                 await reportPage.close();
-                console.log(`PASS: Web Survey ${application} manager lists and opens the synthetic report`);
+                console.log(`PASS: Web Survey ${application} ${engine} manager lists and opens the synthetic report`);
 
                 await page.locator('a.downloadExpand').click();
                 await page.locator('#DownLoadDiv').waitFor({ state: 'visible' });
@@ -240,7 +241,7 @@ async function main() {
                 const csv = fs.readFileSync(downloadPath, 'utf8');
                 assert.ok(csv.includes('MetaData_ResponseId'), 'The CSV should include response metadata columns');
                 assert.ok(csv.includes('Android browser synthetic answer'), 'The CSV should include the persisted synthetic answer');
-                console.log(`PASS: Web Survey ${application} manager downloads synthetic responses as CSV`);
+                console.log(`PASS: Web Survey ${application} ${engine} manager downloads synthetic responses as CSV`);
             } finally {
                 await context.close();
             }
