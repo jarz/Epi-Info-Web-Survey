@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Xml.Linq;
 using Epi.Web.MVC.Test.Fakes;
 using Epi.Web.MVC.Utility;
@@ -60,24 +61,32 @@ namespace Epi.Web.MVC.Test.Utility
         [Test]
         public void MergeXml_Replaces_The_Saved_Page()
         {
-            var saved = XDocument.Parse("<SurveyResponse><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"a\">old</ResponseDetail></Page><Page PageNumber=\"2\" /></SurveyResponse>");
-            var current = XDocument.Parse("<Page PageNumber=\"1\"><ResponseDetail QuestionName=\"a\">new</ResponseDetail></Page>");
+            var saved = XDocument.Parse("<SurveyResponse LastPageVisited=\"2\"><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"a\">old</ResponseDetail></Page><Page PageNumber=\"2\"><ResponseDetail QuestionName=\"b\">unchanged</ResponseDetail></Page></SurveyResponse>");
+            var current = XDocument.Parse("<Page PageNumber=\"1\"><ResponseDetail QuestionName=\"a\">caf\u00e9 &amp; tea</ResponseDetail></Page>");
 
             XDocument merged = SurveyHelper.MergeXml(saved, current, 1);
 
             Assert.That(merged.Root.Elements("Page"), Has.Exactly(2).Items);
-            Assert.That(merged.ToString(), Does.Contain(">new<").And.Not.Contain(">old<"));
+            Assert.That(merged.Root.Elements("Page").Single(p => (string)p.Attribute("PageNumber") == "1")
+                .Element("ResponseDetail").Value, Is.EqualTo("caf\u00e9 & tea"));
+            Assert.That(merged.Root.Elements("Page").Single(p => (string)p.Attribute("PageNumber") == "2")
+                .Element("ResponseDetail").Value, Is.EqualTo("unchanged"));
+            Assert.That((string)merged.Root.Attribute("LastPageVisited"), Is.EqualTo("2"));
         }
 
         [Test]
         public void MergeXml_Appends_A_New_Page()
         {
-            var saved = XDocument.Parse("<SurveyResponse><Page PageNumber=\"1\" /></SurveyResponse>");
+            var saved = XDocument.Parse("<SurveyResponse><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"a\">original</ResponseDetail></Page></SurveyResponse>");
             var current = XDocument.Parse("<Page PageNumber=\"2\"><ResponseDetail QuestionName=\"b\">x</ResponseDetail></Page>");
 
             XDocument merged = SurveyHelper.MergeXml(saved, current, 2);
 
             Assert.That(merged.Root.Elements("Page"), Has.Exactly(2).Items);
+            Assert.That(merged.Root.Elements("Page").Single(p => (string)p.Attribute("PageNumber") == "1")
+                .Element("ResponseDetail").Value, Is.EqualTo("original"));
+            Assert.That(merged.Root.Elements("Page").Single(p => (string)p.Attribute("PageNumber") == "2")
+                .Element("ResponseDetail").Value, Is.EqualTo("x"));
         }
 
         [Test]

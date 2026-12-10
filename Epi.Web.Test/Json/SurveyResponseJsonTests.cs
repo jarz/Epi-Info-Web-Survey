@@ -91,6 +91,20 @@ namespace Epi.Web.MVC.Test.Json
         }
 
         [Test]
+        public void Response_Text_Preserves_Unicode_Quotes_And_Multiple_Pages()
+        {
+            var answer = SurveyFixtures.SurveyAnswer();
+            answer.XML = "<SurveyResponse><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"Name\">caf\u00e9 &amp; &lt;tea&gt;</ResponseDetail></Page>"
+                + "<Page PageNumber=\"2\"><ResponseDetail QuestionName=\"Notes\">&quot;quoted&quot;, first&#13;&#10;second</ResponseDetail></Page></SurveyResponse>";
+
+            JObject json = Serialize(answer, RootHierarchy());
+
+            Assert.That((string)json["ResponseQA"]["Name"], Is.EqualTo("caf\u00e9 & <tea>"));
+            Assert.That((string)json["ResponseQA"]["Notes"], Is.EqualTo("\"quoted\", first\r\nsecond"));
+            Assert.That(((JObject)json["ResponseQA"]).Properties(), Has.Exactly(2).Items);
+        }
+
+        [Test]
         public void Child_Responses_Are_Nested_With_Parent_Key()
         {
             var hierarchy = RootHierarchy();
@@ -107,6 +121,14 @@ namespace Epi.Web.MVC.Test.Json
                         RelateParentId = SurveyFixtures.ResponseId,
                         ParentRecordId = SurveyFixtures.SurveyId,
                         XML = "<SurveyResponse><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"Name\">Child</ResponseDetail></Page></SurveyResponse>"
+                    },
+                    new SurveyAnswerDTO
+                    {
+                        SurveyId = "child-form",
+                        ResponseId = "sibling-response",
+                        RelateParentId = SurveyFixtures.ResponseId,
+                        ParentRecordId = SurveyFixtures.SurveyId,
+                        XML = "<SurveyResponse><Page PageNumber=\"1\"><ResponseDetail QuestionName=\"Name\">Sibling</ResponseDetail></Page></SurveyResponse>"
                     }
                 }
             });
@@ -114,11 +136,16 @@ namespace Epi.Web.MVC.Test.Json
             JObject json = Serialize(SurveyFixtures.SurveyAnswer(1, "", Tuple.Create("Name", "Parent")), hierarchy);
             var child = (JObject)json["ChildResponseDetailList"][0];
 
+            Assert.That(json["ChildResponseDetailList"], Has.Count.EqualTo(2));
+            Assert.That((string)json["ResponseQA"]["Name"], Is.EqualTo("Parent"));
             Assert.That((string)child["ResponseId"], Is.EqualTo("child-response"));
             Assert.That((string)child["ParentResponseId"], Is.EqualTo(SurveyFixtures.ResponseId));
+            Assert.That((string)child["ParentFormId"], Is.EqualTo(SurveyFixtures.SurveyId));
             Assert.That((string)child["ResponseQA"]["FKEY"], Is.EqualTo(SurveyFixtures.ResponseId));
             Assert.That((string)child["ResponseQA"]["ResponseId"], Is.EqualTo("child-response"));
             Assert.That((string)child["ResponseQA"]["Name"], Is.EqualTo("Child"));
+            Assert.That((string)json["ChildResponseDetailList"][1]["ResponseId"], Is.EqualTo("sibling-response"));
+            Assert.That((string)json["ChildResponseDetailList"][1]["ResponseQA"]["Name"], Is.EqualTo("Sibling"));
         }
 
         [Test]

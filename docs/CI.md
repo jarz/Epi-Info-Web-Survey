@@ -18,17 +18,49 @@ cross-repository revisions in sync with compatible product changes.
 `eng\Invoke-WebSurveyCiValidation.ps1` is guarded to run only in GitHub Actions
 on a hosted Windows runner. It restores the private legacy framework reference
 assemblies, rebuilds Survey API, Database-Web, and Web Survey in Release, runs
-the 163-test Web Survey unit baseline, and executes the offline Edge mobile
-and C3/D3 smokes. It then runs synthetic WCF/MVC validation for external and
-integrated service modes using an isolated LocalDB database and temporary
-HTTPS certificate. Hosted browser probes cover survey response entry and
-manager report/export behavior.
+the 172-test Web Survey unit baseline, and executes offline Edge desktop and
+mobile respondent-layout smokes, Survey Manager form/widget smoke, keyboard
+focus and dialog-dismissal checks, and C3/D3 rendering smoke. It then runs
+synthetic WCF/MVC validation for external and integrated service modes using
+an isolated LocalDB database and temporary HTTPS certificate. Hosted browser
+probes cover survey response entry and manager report/export behavior.
+
+The unit gate checks the exact parameterized test identities in
+[WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the
+172-test total. Missing, replaced, duplicate, failed and skipped results fail
+the gate, even when a TRX summary claims success. Aborted runs and nonzero
+runner exits also fail. Its
+[failure-mode tests](../eng/tests/Test-WebSurveyTestResults.ps1) run before the
+CI build. Keep identity changes and the runner's expected count under review
+alongside intentional test changes; CI never regenerates the baseline.
+
+The fast suite includes desktop/mobile numeric bounds and zero, English/French
+numeric cultures, required/optional/read-only validation transitions, multi-page
+answer preservation, and Unicode/quoted/multiline JSON with distinct siblings.
 
 The workflow also restores and tests the frontend assets. It uses read-only
 repository permissions and uploads no generated configuration, credentials,
 databases, hosted packages, or logs. The synthetic checks do not validate
 production credentials, live identity providers, SMTP, deployment, or
 production hosting.
+
+The scheduled [offline browser matrix](../.github/workflows/offline-ui-browser-matrix.yml)
+runs the desktop, mobile, manager and chart UI smokes in Chromium, Firefox and
+WebKit on isolated Windows runners. These use synthetic local fixtures, local
+assets and a loopback-only HTTP endpoint; browser routing is not a network
+security boundary. They do not substitute for hosted service flows or
+physical-device checks. For local matrix testing,
+install the engine from
+`eng\browser-tests` with `npx playwright install <engine>`. Set
+`BROWSER_ENGINE` to `chromium`, `firefox` or `webkit`; it defaults to Edge.
+
+Both workflows restore frontend assets before running browsers. The generated
+JavaScript and CSS are absent from a clean checkout; restoring only Playwright
+is insufficient.
+
+The [regression coverage ledger](REGRESSION.md) distinguishes current automated
+checks from required release evidence. Passing the workflows is not a substitute
+for completing its uncovered cases.
 
 ## Local checks
 
@@ -46,9 +78,28 @@ Push-Location .\eng\browser-tests
 npm ci --ignore-scripts
 Pop-Location
 node .\eng\browser-tests\web-survey-mobile-smoke.js
+node .\eng\browser-tests\web-survey-desktop-smoke.js
+node .\eng\browser-tests\web-survey-manager-smoke.js
 node .\eng\browser-tests\web-survey-c3-smoke.js
 ```
 
 The full hosted validation wrapper intentionally refuses to run outside a
 GitHub-hosted Windows runner. The Workspace build guide documents the separate
 Survey API validation lane.
+
+## Updating the unit identity baseline
+
+Only after reviewing intentional additions, removals or parameter changes,
+extract identities from the corresponding successful TRX:
+
+```powershell
+[xml]$run = Get-Content -LiteralPath $reviewedTrx -Raw -Encoding UTF8
+$identities = @($run.TestRun.TestDefinitions.UnitTest |
+    ForEach-Object { $_.TestMethod.className + '.' + $_.name } |
+    Sort-Object -CaseSensitive)
+ConvertTo-Json -InputObject $identities |
+    Set-Content -LiteralPath .\eng\WebSurveyTestBaseline.json -Encoding UTF8
+```
+
+Review the resulting diff, update the expected total when necessary, run
+`eng\tests\Test-WebSurveyTestResults.ps1`, and rerun the unit baseline.

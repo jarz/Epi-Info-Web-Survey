@@ -2,8 +2,9 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const http = require('node:http');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 async function main() {
     const web = path.resolve(__dirname, '..', '..', '..', 'Epi-Info-Web-Survey', 'Epi.Web');
@@ -37,12 +38,14 @@ async function main() {
             `Expected the mobile survey view to initialize #${id} through the jQuery UI dialog alias`);
     }
 
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    let browser;
+    let fixtureServer;
+    let autocompleteRequest = null;
     try {
+        browser = await launchBrowser();
         const context = await browser.newContext({
             hasTouch: true,
             isMobile: true,
-            offline: true,
             serviceWorkers: 'block',
             userAgent: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36',
             viewport: { width: 390, height: 844 }
@@ -51,27 +54,47 @@ async function main() {
             const page = await context.newPage();
             const errors = [];
             const migrateWarnings = [];
-            let autocompleteRequest = null;
+            const dialogs = [];
             page.on('pageerror', error => errors.push(error.message));
             page.on('console', message => {
                 if (message.type() === 'warning' && message.text().startsWith('JQMIGRATE:')) {
                     migrateWarnings.push(message.text());
                 }
             });
-            page.on('dialog', dialog => void dialog.accept());
-            const fixture = '<!doctype html><html><body class="native-mobile"><input id="IsMobile" type="hidden" value="true"><form id="myform"><label for="mvcdynamicfield_Question">Answer</label><input id="mvcdynamicfield_Question"><label for="MobileDate">Date</label><input id="MobileDate" type="date" value="2026-03-12" required><label for="MobileTime">Time</label><input id="MobileTime" type="time" step="1" value="09:12:34" required><label for="MobileChoice">Choice</label><select id="MobileChoice"><option value="one">One</option></select><input id="MobileCheckbox" type="checkbox"></form><input id="mvcdynamicfield_DialogProbe" type="hidden"><div id="DialogBox" style="display:none"><label id="DialogBoxPrempt"></label><input id="DialogBoxInput"><input id="DialogBoxDateInput" type="date" style="display:none"><input id="DialogBoxTimeInput" type="time" step="1" style="display:none"><button id="YesButton" type="button"></button><button id="NoButton" type="button"></button><button id="DialogBoxOkButton" type="button" onclick="CCE_DialogBoxOkButton_Click()"></button><button id="DialogBoxCancelButton" type="button" onclick="CCE_CloseDialogBox()"></button><input id="DialogBoxHiddenField"><input id="DialogBoxType"></div></body></html>';
-            await page.route('http://localhost/**', route => {
-                const requestUrl = new URL(route.request().url());
+            page.on('dialog', dialog => {
+                dialogs.push(dialog.message());
+                void dialog.dismiss();
+            });
+            const fixture = '<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body class="native-mobile"><input id="IsMobile" type="hidden" value="true"><form id="myform"><label for="mvcdynamicfield_Question">Answer</label><input id="mvcdynamicfield_Question"><label for="MobileDate">Date</label><input id="MobileDate" type="date" value="2026-03-12" required><label for="MobileTime">Time</label><input id="MobileTime" type="time" step="1" value="09:12:34" required><label for="MobileChoice">Choice</label><select id="MobileChoice"><option value="one">One</option></select><input id="MobileCheckbox" type="checkbox"></form><input id="mvcdynamicfield_DialogProbe" type="hidden"><div id="DialogBox" style="display:none"><label id="DialogBoxPrempt"></label><input id="DialogBoxInput"><input id="DialogBoxDateInput" type="date" style="display:none"><input id="DialogBoxTimeInput" type="time" step="1" style="display:none"><button id="YesButton" type="button"></button><button id="NoButton" type="button"></button><button id="DialogBoxOkButton" type="button" onclick="CCE_DialogBoxOkButton_Click()"></button><button id="DialogBoxCancelButton" type="button" onclick="CCE_CloseDialogBox()"></button><input id="DialogBoxHiddenField"><input id="DialogBoxType"></div></body></html>';
+            // WebKit cannot intercept the view's synchronous XHR through Playwright routes.
+            fixtureServer = http.createServer((request, response) => {
+                const requestUrl = new URL(request.url, 'http://127.0.0.1');
                 if (requestUrl.pathname.toLowerCase() === '/survey/getautocompletelist') {
                     autocompleteRequest = requestUrl;
-                    return route.fulfill({
-                        contentType: 'application/json',
-                        body: JSON.stringify(['one', 'only'])
-                    });
+                    response.writeHead(200, { 'Content-Type': 'application/json' });
+                    response.end(JSON.stringify(['one', 'only']));
+                    return;
                 }
-                return route.fulfill({ contentType: 'text/html', body: fixture });
+                if (requestUrl.pathname === '/') {
+                    response.writeHead(200, { 'Content-Type': 'text/html' });
+                    response.end(fixture);
+                    return;
+                }
+                response.writeHead(404);
+                response.end();
             });
-            await page.goto('http://localhost/');
+            await new Promise((resolve, reject) => {
+                fixtureServer.once('error', reject);
+                fixtureServer.listen(0, '127.0.0.1', resolve);
+            });
+            const serverPort = fixtureServer.address().port;
+            const serverUrl = `http://127.0.0.1:${serverPort}`;
+            const externalRequestPattern = new RegExp(
+                `^https?:\\/\\/(?!127\\.0\\.0\\.1:${serverPort}(?:\\/|$))`,
+                'i'
+            );
+            await page.route(externalRequestPattern, route => route.abort());
+            await page.goto(`${serverUrl}/`);
             await page.addStyleTag({ path: nativeCss });
             await page.addStyleTag({ path: jqueryUiCss });
             for (const script of scripts) {
@@ -126,7 +149,7 @@ async function main() {
                 '<button type="button" rel="close" id="mobileDialogClose">Close</button>'));
             const mobileDialog = page.locator('.epi-mobile-dialog');
             await mobileDialog.waitFor({ state: 'visible' });
-            await mobileDialog.locator('#mobileDialogClose').click();
+            await mobileDialog.locator('#mobileDialogClose').tap();
             await mobileDialog.waitFor({ state: 'hidden' });
 
             await page.locator('#DialogBox').evaluate(element =>
@@ -170,6 +193,7 @@ async function main() {
             const selection = await page.evaluate(() => window.autocompleteSelection);
             assert.deepEqual(selection, ['one', 'synthetic-survey', 'Question', true]);
             assert.deepEqual(errors, [], 'Mobile layout scripts must load without browser errors');
+            assert.deepEqual(dialogs, [], 'Mobile workflows must not raise unexpected browser dialogs');
             assert.deepEqual(migrateWarnings, [],
                 `Mobile layout scripts should not use deprecated jQuery APIs: ${migrateWarnings.join('; ')}`);
             console.log(`PASS: loaded ${scripts.length} mobile scripts offline, used native date/time controls and CheckCodeEngine dialogs, and selected an autocomplete result`);
@@ -177,7 +201,14 @@ async function main() {
             await context.close();
         }
     } finally {
-        await browser.close();
+        try {
+            if (browser) await browser.close();
+        } finally {
+            if (fixtureServer && fixtureServer.listening) {
+                await new Promise((resolve, reject) =>
+                    fixtureServer.close(error => error ? reject(error) : resolve()));
+            }
+        }
     }
 }
 

@@ -36,11 +36,8 @@ $packageDirectory = Join-Path $webSurveyDirectory 'packages'
 # MSBuild OutDir must end with a directory separator.
 $binaryDirectory = $BinaryDirectory.TrimEnd('\', '/') + '\'
 $timestamp = Get-Date -Format 'yyyyMMdd-HHmmssfff'
-# Every discovered test must run; a drop in this count means tests were silently lost.
-# 60 controller/model tests + 2 source-table mapping tests + 27 display-mode tests
-# + 22 static layout asset tests
-# + 39 key-material/admin-key/key-rotation tests + 10 WCF service-authentication tests.
-$expectedTotal = 163
+# Review this total together with the exact identities in WebSurveyTestBaseline.json.
+$expectedTotal = 172
 
 foreach ($path in @($solution, $project)) {
     if (-not (Test-Path $path)) { throw "Required Web Survey test input does not exist: $path" }
@@ -100,14 +97,11 @@ finally {
 }
 if (-not (Test-Path $trx)) { throw "VSTest did not write the TRX result. See $testLog" }
 
-[xml]$testResults = Get-Content -LiteralPath $trx -Raw
-$counters = $testResults.SelectSingleNode("//*[local-name()='Counters']")
-if (-not $counters) { throw "VSTest TRX has no test counters: $trx" }
-
-$total = [int]$counters.GetAttribute('total')
-$executed = [int]$counters.GetAttribute('executed')
-$passed = [int]$counters.GetAttribute('passed')
-$failed = [int]$counters.GetAttribute('failed')
+$verified = & (Join-Path $PSScriptRoot 'Test-WebSurveyTestResults.ps1') -Trx $trx -ExitCode $testExitCode
+$total = $verified.Total
+$executed = $verified.Executed
+$passed = $verified.Passed
+$failed = $verified.Failed
 $status = if ($testExitCode -eq 0 -and $total -gt 0 -and $total -eq $expectedTotal -and $executed -eq $total -and $passed -eq $total -and $failed -eq 0) { 'Passed' } else { 'Failed' }
 
 $result = [pscustomobject]@{

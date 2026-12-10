@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 async function main() {
     const web = path.resolve(__dirname, '..', '..', '..', 'Epi-Info-Web-Survey', 'Epi.Web');
@@ -22,7 +22,7 @@ async function main() {
     assert.ok(reportAlert, 'Expected the report alert in the Survey Manager view');
     assert.equal(handlers.length, 1, 'Expected the alert dismissal handler in the view');
 
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await launchBrowser();
     try {
         const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
         const page = await context.newPage();
@@ -70,6 +70,10 @@ async function main() {
             $('#DialogBoxType').val('Time');
             CCE_GetDateTimePicker();
         });
+        await page.locator('.ui-dialog-titlebar-close').focus();
+        await page.keyboard.press('Escape');
+        assert.equal(await page.evaluate(() => $('#dialog').dialog('isOpen')), false,
+            'Survey Manager dialogs must close with the keyboard Escape key');
         await page.evaluate(() => $('#date').datepicker('hide'));
         await page.waitForFunction(() => !window.jQuery('#date').datepicker('widget').is(':visible'));
         const timepicker = await page.evaluate(() => {

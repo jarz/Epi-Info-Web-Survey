@@ -3,14 +3,14 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 async function main() {
     const web = path.resolve(__dirname, '..', '..', '..', 'Epi-Info-Web-Survey', 'Epi.Web');
     const layout = fs.readFileSync(path.join(web, 'Views', 'Shared', '_Layout.cshtml'), 'utf8')
         .replace(/@\*[\s\S]*?\*@|<!--[\s\S]*?-->/g, '');
     const scripts = [...layout.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await launchBrowser();
 
     try {
         const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
@@ -68,6 +68,11 @@ async function main() {
                     `Desktop layout must load ${plugin}; browser errors: ${errors.join('; ') || 'none'}`);
             }
 
+            await page.locator('#requiredA').focus();
+            await page.keyboard.press('Tab');
+            assert.equal(await page.evaluate(() => document.activeElement.id), 'requiredB',
+                'Desktop respondent fields must support keyboard focus in document order');
+
             const invalid = await page.evaluate(() => {
                 jQuery('#myform').validationEngine();
                 return jQuery('#myform').validationEngine('validate');
@@ -98,10 +103,13 @@ async function main() {
                 const dialog = $('#dialog').dialog({ autoOpen: false });
                 dialog.dialog('open');
                 const dialogOpened = dialog.dialog('isOpen');
-                dialog.dialog('close');
                 return { dateShown, timeShown, dialogOpened };
             });
             assert.deepEqual(widgets, { dateShown: true, timeShown: true, dialogOpened: true });
+            await page.locator('.ui-dialog-titlebar-close').focus();
+            await page.keyboard.press('Escape');
+            assert.equal(await page.evaluate(() => jQuery('#dialog').dialog('isOpen')), false,
+                'Desktop dialogs must close with the keyboard Escape key');
             await page.evaluate(() => jQuery('#savediv button[title]').tooltip());
             await page.locator('#save').hover();
             await page.waitForFunction(() => {

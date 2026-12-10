@@ -78,6 +78,7 @@ Write-Output "Node.js $nodeVersion and Microsoft Edge are available."
 & (Join-Path $eng 'Initialize-Build.ps1')
 & (Join-Path $eng 'tests\Test-WebTestPlatformDiscovery.ps1')
 & (Join-Path $eng 'tests\Test-WebTestPackageLayout.ps1')
+& (Join-Path $eng 'tests\Test-WebSurveyTestResults.ps1')
 & (Join-Path $eng 'tests\Test-GitHubHostedWebValidation.ps1')
 & (Join-Path $eng 'Invoke-Build.ps1') -Repository @('SurveyApi', 'Database', 'WebSurvey') `
     -Configuration Release -Rebuild -Root $root -OutputDirectory (Join-Path $artifacts 'build')
@@ -97,7 +98,12 @@ finally { Pop-Location }
 
 & (Join-Path $eng 'Invoke-WebSurveyTestBaseline.ps1') -Root $root `
     -WebSurveyDirectory $webSurvey -OutputDirectory (Join-Path $artifacts 'tests\WebSurvey')
-foreach ($smoke in @('web-survey-mobile-smoke.js', 'web-survey-c3-smoke.js')) {
+foreach ($smoke in @(
+    'web-survey-desktop-smoke.js',
+    'web-survey-mobile-smoke.js',
+    'web-survey-manager-smoke.js',
+    'web-survey-c3-smoke.js'
+)) {
     & $node.Source (Join-Path $browserTests $smoke)
     if ($LASTEXITCODE -ne 0) { throw "Web Survey offline browser smoke failed: $smoke ($LASTEXITCODE)." }
 }

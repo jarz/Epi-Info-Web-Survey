@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using Epi.Web.MVC.Test.Fakes;
 using Epi.Web.MVC.Utility;
@@ -87,6 +88,96 @@ namespace Epi.Web.MVC.Test.Utility
 
             Assert.That(form.Validate(""), Is.True);
             Assert.That(form.InputFields.All(f => !f.Required), Is.True);
+        }
+
+        [TestCase(false, "en-US")]
+        [TestCase(true, "en-US")]
+        [TestCase(false, "fr-FR")]
+        [TestCase(true, "fr-FR")]
+        public void Numeric_Validation_Preserves_Inclusive_Bounds_And_Zero(bool isMobile, string culture)
+        {
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            CultureInfo previousUiCulture = CultureInfo.CurrentUICulture;
+            try
+            {
+                CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+                NumericTextBox field = isMobile ? new MobileNumericTextBox() : new NumericTextBox();
+                field.Lower = "-1.5";
+                field.Upper = "2.5";
+                field.Required = true;
+
+                foreach (string value in new[] { "-1.51", "2.51", "not a number" })
+                {
+                    field.Response = value;
+                    Assert.That(field.Validate(), Is.False, value);
+                    Assert.That(field.Error, Is.Not.Null.And.Not.Empty, value);
+                }
+                foreach (string value in new[] { "-1.5", "0", "2.5" })
+                {
+                    field.Response = value;
+                    Assert.That(field.Validate(), Is.True, value);
+                    Assert.That(field.Error, Is.Null.Or.Empty, "a corrected answer must clear the earlier error");
+                    Assert.That(field.Response, Is.EqualTo(value), "validation must not change a valid answer");
+                }
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+                CultureInfo.CurrentUICulture = previousUiCulture;
+            }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Numeric_Validation_Handles_Empty_Masked_And_ReadOnly_Answers(bool isMobile)
+        {
+            NumericTextBox field = isMobile ? new MobileNumericTextBox() : new NumericTextBox();
+            foreach (string value in new[] { null, "", ".", "1_" })
+            {
+                field.Required = true;
+                field.Response = value;
+                Assert.That(field.Validate(), Is.False, "required answer: " + value);
+                Assert.That(field.Error, Is.EqualTo(field.RequiredMessage));
+                Assert.That(field.Response, Is.Empty);
+
+                field.Required = false;
+                Assert.That(field.Validate(), Is.True, "optional answer: " + value);
+                Assert.That(field.Error, Is.Null.Or.Empty);
+            }
+
+            field.Required = true;
+            Assert.That(field.Validate(), Is.False);
+            field.ReadOnly = true;
+            Assert.That(field.Validate(), Is.True, "a read-only field must not block submission");
+            Assert.That(field.Required, Is.False);
+            Assert.That(field.Error, Is.Null.Or.Empty);
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Text_Validation_Clears_Errors_After_Correction_And_ReadOnly_Change(bool isMobile)
+        {
+            TextBox field = isMobile ? new MobileTextBox() : new TextBox();
+            field.Required = true;
+            field.RegularExpression = "^[A-Z]{2}[0-9]{2}$";
+            field.RegexMessage = "Use two letters followed by two digits";
+
+            Assert.That(field.Validate(), Is.False);
+            Assert.That(field.Error, Is.EqualTo(field.RequiredMessage));
+            field.Response = "AB1";
+            Assert.That(field.Validate(), Is.False);
+            Assert.That(field.Error, Is.EqualTo(field.RegexMessage));
+            field.Response = "AB12";
+            Assert.That(field.Validate(), Is.True);
+            Assert.That(field.Error, Is.Null.Or.Empty);
+
+            field.Response = "";
+            Assert.That(field.Validate(), Is.False);
+            field.ReadOnly = true;
+            Assert.That(field.Validate(), Is.True);
+            Assert.That(field.Required, Is.False);
+            Assert.That(field.Error, Is.Null.Or.Empty);
         }
 
         [Test]

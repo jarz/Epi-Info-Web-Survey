@@ -2,11 +2,11 @@
 
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { launchBrowser } = require('./launch-browser');
 
 async function main() {
     const web = path.resolve(__dirname, '..', '..', '..', 'Epi-Info-Web-Survey', 'Epi.Web');
-    const browser = await chromium.launch({ channel: 'msedge', headless: true });
+    const browser = await launchBrowser();
     try {
         const context = await browser.newContext({ offline: true, serviceWorkers: 'block' });
         const page = await context.newPage();

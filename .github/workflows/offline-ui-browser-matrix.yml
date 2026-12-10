@@ -1,0 +1,61 @@
+name: Offline UI browser matrix
+
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-ui:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Check out Web Survey
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: Epi-Info-Web-Survey
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22.23.5
+      - name: Restore and verify frontend assets
+        shell: powershell
+        working-directory: Epi-Info-Web-Survey
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend dependency restore failed.' }
+          npm run assets:restore
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend asset generation failed.' }
+          npm run assets:test
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend asset tests failed.' }
+      - name: Install browser test dependencies
+        shell: powershell
+        working-directory: Epi-Info-Web-Survey/eng/browser-tests
+        run: |
+          npm ci --ignore-scripts
+          if ($LASTEXITCODE -ne 0) { throw 'Browser dependency installation failed.' }
+          npx playwright install '${{ matrix.browser }}'
+          if ($LASTEXITCODE -ne 0) { throw 'Playwright browser installation failed.' }
+      - name: Run offline UI smokes
+        shell: powershell
+        working-directory: Epi-Info-Web-Survey
+        env:
+          BROWSER_ENGINE: ${{ matrix.browser }}
+        run: |
+          foreach ($smoke in @(
+              'web-survey-desktop-smoke.js',
+              'web-survey-mobile-smoke.js',
+              'web-survey-manager-smoke.js',
+              'web-survey-c3-smoke.js'
+          )) {
+              node (Join-Path 'eng\browser-tests' $smoke)
+              if ($LASTEXITCODE -ne 0) { throw "Offline UI smoke failed: $smoke ($LASTEXITCODE)." }
+          }
