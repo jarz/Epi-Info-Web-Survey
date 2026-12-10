@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { launchBrowser } = require('./launch-browser');
+const { clickMaskedInput } = require('./masked-input');
 
 async function main() {
     const web = path.resolve(__dirname, '..', '..', '..', 'Epi-Info-Web-Survey', 'Epi.Web');
@@ -117,7 +118,7 @@ async function main() {
                 const tooltip = document.getElementById(button.getAttribute('aria-describedby'));
                 return tooltip && tooltip.textContent === 'Save response';
             });
-            await page.locator('#masked').click();
+            await clickMaskedInput(page, '#masked');
             await page.locator('#masked').pressSequentially('12342025');
             assert.equal(await page.locator('#masked').inputValue(), '12/34/2025');
             await page.locator('#numeric').click();

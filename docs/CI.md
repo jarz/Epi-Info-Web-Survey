@@ -56,6 +56,11 @@ install the engine from
 `eng\browser-tests` with `npx playwright install <engine>`. Set
 `BROWSER_ENGINE` to `chromium`, `firefox` or `webkit`; it defaults to Edge.
 
+The desktop and Survey Manager smokes wait until the masked input has focus
+and its caret is at the first slot before typing. If that never happens, they
+fail with the focus, selection, value and visibility state rather than a
+mismatched value.
+
 Both workflows restore frontend assets before running browsers. The generated
 JavaScript and CSS are absent from a clean checkout; restoring only Playwright
 is insufficient.
