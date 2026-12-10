@@ -2,6 +2,7 @@
 
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
+const { assertAccessible } = require('./assert-accessible');
 
 const syntheticMetricScripts = new Map([
     ['https://synthetic.invalid/metrics/topic.js',
@@ -57,6 +58,7 @@ async function main() {
                 const homeUrl = new URL(`/${application}/Home/${encodeURIComponent(surveyId)}`, baseUrl);
                 const homeResponse = await page.goto(homeUrl.toString(), { waitUntil: 'domcontentloaded' });
                 assert.equal(homeResponse && homeResponse.status(), 200, `${application} survey Home should load`);
+                await assertAccessible(page, `Web Survey ${application} mobile landing in Edge`);
                 const expectedTheme = application === 'mvc' ? 'MobileEpiStyle.css' : 'mobile-epistyle-blue.css';
                 assert.ok(await page.locator(`link[href*="${expectedTheme}"]`).count(), `${application} should select its configured mobile theme`);
                 assert.equal(await page.locator('img[src="https://synthetic.invalid/home-logo.png"]').count(), 1, `${application} should render the configured home logo`);
@@ -87,6 +89,7 @@ async function main() {
                     console.error(JSON.stringify({ application, url: page.url(), title: await page.title(), inputs, pageErrors }));
                     throw error;
                 }
+                await assertAccessible(page, `Web Survey ${application} mobile response form in Edge`);
                 const mobileStack = await page.evaluate(() => ({
                     jquery: jQuery.fn.jquery,
                     migrate: jQuery.migrateVersion,
