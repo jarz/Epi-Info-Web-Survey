@@ -110,6 +110,7 @@ async function main() {
                 await page.locator('#close').click();
                 const exitConfirmation = page.locator('#exitdialog');
                 await exitConfirmation.waitFor({ state: 'visible', timeout: 10000 });
+                await assertAccessible(page, `Web Survey ${application} mobile Exit dialog in Edge`);
                 assert.match(await exitConfirmation.textContent(), /Any unsaved changes will be lost/,
                     `${application} mobile Exit should warn before leaving the survey`);
                 await page.locator('#simpleclose').click();
@@ -126,6 +127,7 @@ async function main() {
                 });
                 const checkCodeDialog = page.locator('#SimpleDialogBox');
                 await checkCodeDialog.waitFor({ state: 'visible', timeout: 10000 });
+                await assertAccessible(page, `Web Survey ${application} mobile Check Code dialog in Edge`);
                 assert.equal(await checkCodeDialog.locator('#SimpleDialogBoxPrempt').textContent(),
                     'Hosted mobile dialog prompt',
                     `${application} CheckCodeEngine dialog should render its prompt`);
@@ -149,6 +151,7 @@ async function main() {
                             'Choose an answer'));
                     const yesNoDialog = page.locator('#DialogBox');
                     await yesNoDialog.waitFor({ state: 'visible', timeout: 10000 });
+                    await assertAccessible(page, `Web Survey ${application} mobile ${choice} Check Code dialog in Edge`);
                     assert.equal(await yesNoDialog.locator('#DialogBoxPrempt').textContent(), 'Choose an answer',
                         `${application} CheckCodeEngine Yes/No dialog should render its prompt`);
                     const choiceButton = yesNoDialog.locator(`#${choice}Button`);
@@ -166,6 +169,7 @@ async function main() {
                         'Enter a value'));
                 const textDialog = page.locator('#DialogBox');
                 await textDialog.waitFor({ state: 'visible', timeout: 10000 });
+                await assertAccessible(page, `Web Survey ${application} mobile text Check Code dialog in Edge`);
                 await textDialog.locator('#DialogBoxInput').fill('hosted dialog answer');
                 await textDialog.locator('#DialogBoxOkButton').click();
                 await textDialog.waitFor({ state: 'hidden', timeout: 10000 });
@@ -181,6 +185,7 @@ async function main() {
                 await inputDialog.waitFor({ state: 'visible', timeout: 10000 });
                 const dateInput = inputDialog.locator('#DialogBoxDateInput');
                 await dateInput.waitFor({ state: 'visible', timeout: 10000 });
+                await assertAccessible(page, `Web Survey ${application} mobile date Check Code dialog in Edge`);
                 assert.equal(await dateInput.getAttribute('type'), 'date',
                     `${application} mobile CheckCodeEngine date dialog should use a native date input`);
                 await dateInput.fill('2026-04-17');
@@ -202,6 +207,9 @@ async function main() {
                     await page.evaluate(() => CCE_ContextOpenDialogBox(
                         'Synthetic time Check Code', 'HH:MM AMPM', 'DialogProbe', 'Enter a time'));
                     await timeInput.waitFor({ state: 'visible', timeout: 10000 });
+                    if (time === '09:12:34') {
+                        await assertAccessible(page, `Web Survey ${application} mobile time Check Code dialog in Edge`);
+                    }
                     assert.equal(await dateInput.isVisible(), false, `${application} time dialog must not show the date input`);
                     assert.equal(await timeInput.inputValue(), '', `${application} reopened time dialog should start empty`);
                     await timeInput.fill(time);

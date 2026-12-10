@@ -92,6 +92,11 @@ async function main() {
 
                 await dateAnswer.click();
                 await page.locator('#ui-datepicker-div').waitFor({ state: 'visible' });
+                await page.waitForFunction(() => {
+                    const datepicker = document.querySelector('#ui-datepicker-div');
+                    return datepicker && getComputedStyle(datepicker).opacity === '1';
+                });
+                await assertAccessible(page, `Web Survey ${application} desktop datepicker in ${engine}`);
                 await page.keyboard.press('Escape');
                 await page.locator('#ui-datepicker-div').waitFor({ state: 'hidden' });
 
@@ -102,6 +107,13 @@ async function main() {
                     const tooltip = document.getElementById(button.getAttribute('aria-describedby'));
                     return tooltip && tooltip.textContent.trim().length > 0;
                 });
+                await page.waitForFunction(() => {
+                    const tooltip = document.querySelector('.ui-tooltip');
+                    return tooltip && getComputedStyle(tooltip).opacity === '1';
+                });
+                await assertAccessible(page, `Web Survey ${application} desktop save tooltip in ${engine}`);
+                await page.mouse.move(0, 0);
+                await page.locator('.ui-tooltip').waitFor({ state: 'hidden', timeout: 10000 });
 
                 await page.evaluate(() => {
                     window.mvcdynamicfield_question1 = 'mvcdynamicfield_question1';
@@ -112,6 +124,7 @@ async function main() {
                 });
                 const dialog = page.locator('#SimpleDialogBox');
                 await dialog.waitFor({ state: 'visible', timeout: 10000 });
+                await assertAccessible(page, `Web Survey ${application} desktop Check Code dialog in ${engine}`);
                 assert.equal(await dialog.locator('#SimpleDialogBoxPrempt').textContent(),
                     'Hosted desktop dialog prompt');
                 await dialog.locator('#SimpleDialogBoxButton').click();

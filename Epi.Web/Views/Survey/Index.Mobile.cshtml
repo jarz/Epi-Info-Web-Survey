@@ -941,7 +941,7 @@ function successFunc(data, status) {
 <div id="DialogBox" title="Error">
     <p><label id="DialogBoxPrempt">Prompt</label></p>
     <p>
-        <input id="DialogBoxInput" type="text" onclick="CCE_GetDateTimePicker();" style="width: 240px;" />
+        <input id="DialogBoxInput" type="text" aria-labelledby="DialogBoxPrempt" onclick="CCE_GetDateTimePicker();" style="width: 240px;" />
         <input id="DialogBoxDateInput" type="date" aria-labelledby="DialogBoxPrempt" style="display:none;" />
         <input id="DialogBoxTimeInput" type="time" step="1" aria-labelledby="DialogBoxPrempt" style="display:none;" />
     </p>
