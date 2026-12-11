@@ -136,11 +136,12 @@ try {
             "SELECT TOP (1) r.SurveyId, r.ResponseId FROM dbo.SurveyResponse r INNER JOIN dbo.SurveyMetaData s ON s.SurveyId = r.SurveyId WHERE s.SurveyName = 'Synthetic survey'"
         } else {
             @'
-SELECT TOP (1) r.SurveyId, r.ResponseId, o.OrganizationKey
+SELECT TOP (1) r.SurveyId, r.ResponseId, s.UserPublishKey, o.OrganizationKey
 FROM dbo.SurveyResponse r
 INNER JOIN dbo.SurveyMetaData s ON s.SurveyId = r.SurveyId
 INNER JOIN dbo.Organization o ON o.OrganizationId = s.OrganizationId
 WHERE s.SurveyName = 'Synthetic survey'
+  AND CONVERT(nvarchar(max), r.ResponseXML) LIKE '%<Answer>updated</Answer>%'
 '@
         }
         $reader = $command.ExecuteReader()
@@ -148,7 +149,10 @@ WHERE s.SurveyName = 'Synthetic survey'
             if (-not $reader.Read()) { throw 'The synthetic fixture has no response.' }
             $surveyId = $reader.GetGuid(0).ToString()
             $responseId = $reader.GetGuid(1).ToString()
-            if (-not $isEnter) { $encryptedOrganizationKey = $reader.GetString(2) }
+            if (-not $isEnter) {
+                $publisherKey = $reader.GetGuid(2).ToString()
+                $encryptedOrganizationKey = $reader.GetString(3)
+            }
         }
         finally { $reader.Dispose() }
         if (-not $isEnter) {
@@ -660,7 +664,7 @@ public static class $pinName {
     $env:EPI_SYNTHETIC_WCF_KEY = $sharedKey
     $clientArguments = @($surveyId, $responseId, $thumbprint, $HttpsPort.ToString())
     if (-not $isEnter) {
-        $clientArguments += @($organizationKey, $testAdminKey.ToString())
+        $clientArguments += @($organizationKey, $publisherKey, $testAdminKey.ToString())
     }
     & $client @clientArguments
     if ($LASTEXITCODE -ne 0) { throw "$Product WCF client probe failed ($LASTEXITCODE)." }
