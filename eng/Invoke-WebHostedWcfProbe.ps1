@@ -132,12 +132,23 @@ try {
     try {
         $connection.Open()
         $command = $connection.CreateCommand()
-        $command.CommandText = "SELECT TOP (1) r.SurveyId, r.ResponseId FROM dbo.SurveyResponse r INNER JOIN dbo.SurveyMetaData s ON s.SurveyId = r.SurveyId WHERE s.SurveyName = 'Synthetic survey'"
+        $command.CommandText = if ($isEnter) {
+            "SELECT TOP (1) r.SurveyId, r.ResponseId FROM dbo.SurveyResponse r INNER JOIN dbo.SurveyMetaData s ON s.SurveyId = r.SurveyId WHERE s.SurveyName = 'Synthetic survey'"
+        } else {
+            @'
+SELECT TOP (1) r.SurveyId, r.ResponseId, o.OrganizationKey
+FROM dbo.SurveyResponse r
+INNER JOIN dbo.SurveyMetaData s ON s.SurveyId = r.SurveyId
+INNER JOIN dbo.Organization o ON o.OrganizationId = s.OrganizationId
+WHERE s.SurveyName = 'Synthetic survey'
+'@
+        }
         $reader = $command.ExecuteReader()
         try {
             if (-not $reader.Read()) { throw 'The synthetic fixture has no response.' }
             $surveyId = $reader.GetGuid(0).ToString()
             $responseId = $reader.GetGuid(1).ToString()
+            if (-not $isEnter) { $encryptedOrganizationKey = $reader.GetString(2) }
         }
         finally { $reader.Dispose() }
         if (-not $isEnter) {
@@ -319,6 +330,9 @@ VALUES
             $probeConfig.SelectSingleNode("/configuration/appSettings/add[@key='KeyForConnectionStringVector']").GetAttribute('value'))
         $tokenKeys = [Epi.Web.Common.Security.KeyMaterial]::Generate()
         $crypto = [Epi.Web.Common.Security.Cryptography]
+        $organizationKey = $crypto::Decrypt($encryptedOrganizationKey, $keys)
+        $testAdminKey = [guid]::NewGuid()
+        $encryptedTestAdminKey = $crypto::Encrypt($testAdminKey.ToString(), $keys)
     }
     $keyBytes = New-Object byte[] 32
     $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
@@ -487,6 +501,7 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
             @('TokenPassPhrase', $tokenKeys.Passphrase),
             @('TokenSaltValue', $tokenKeys.Salt),
             @('TokenInitVector', $tokenKeys.Vector),
+            @('AdminKey', $encryptedTestAdminKey),
             @('SyntheticManagerKey', $managerKey),
             @('CUSTOM_THEME', 'CLASSIC'),
             @('SHOW_HOME_LOGO', 'true'),
@@ -643,7 +658,11 @@ public static class $pinName {
     Write-Output "PASS: hosted $Product WCF rejects HTTP with a valid key (status $($httpResult.Status))"
 
     $env:EPI_SYNTHETIC_WCF_KEY = $sharedKey
-    & $client $surveyId $responseId $thumbprint $HttpsPort.ToString()
+    $clientArguments = @($surveyId, $responseId, $thumbprint, $HttpsPort.ToString())
+    if (-not $isEnter) {
+        $clientArguments += @($organizationKey, $testAdminKey.ToString())
+    }
+    & $client @clientArguments
     if ($LASTEXITCODE -ne 0) { throw "$Product WCF client probe failed ($LASTEXITCODE)." }
 
     foreach ($mode in @(@('mvc', 'external'), @('integrated', 'integrated'))) {

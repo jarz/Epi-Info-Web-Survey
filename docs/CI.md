@@ -30,6 +30,9 @@ without writing, and `/integrated` (enabled) must reject missing, malformed and
 unknown `SurveyId` headers and persist POST, PUT and soft-DELETE requests. It
 also sends an authenticated safe request to each hosted ManagerService V1-V4
 endpoint and checks that missing and incorrect shared keys are rejected.
+Representative manager reads also verify V1 `GetOrganizationInfo`, V2/V3
+`GetSurveyControlList`, and V4 organization validation and survey listing
+against the seeded organization, question and survey.
 
 The unit gate checks the exact parameterized test identities in
 [WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the
@@ -37,8 +40,8 @@ The unit gate checks the exact parameterized test identities in
 for the response API and confirms the API route is mapped only when
 `SurveyAPIIntegration` is true. Contract tests also pin the expected operation
 surface and legacy fault contract for ManagerService V1 through V4; these are
-contract-shape checks, not live calls to every operation. Hosted coverage
-currently exercises only `GetOrganizationNames` on each manager version.
+contract-shape checks, not live calls to every operation. The hosted probe
+also executes the representative version-specific reads listed above.
 Missing, replaced, duplicate, failed and skipped results fail
 the gate, even when a TRX summary claims success. Aborted runs and nonzero
 runner exits also fail. Its

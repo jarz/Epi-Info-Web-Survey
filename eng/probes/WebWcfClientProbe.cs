@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
 #if !WEB_ENTER
 using System.ServiceModel.Channels;
+using System.Linq;
 using Epi.Web.Common.Message;
 using Epi.Web.Common.Security;
 using Epi.Web.WCF.SurveyService;
@@ -20,11 +21,19 @@ internal static class WebWcfClientProbe
     private static int Main(string[] args)
     {
         int port;
+#if WEB_ENTER
         if (args.Length != 4 || !int.TryParse(args[3], out port))
         {
             Console.Error.WriteLine("Expected a survey ID, response ID, certificate thumbprint, and port.");
             return 1;
         }
+#else
+        if (args.Length != 6 || !int.TryParse(args[3], out port))
+        {
+            Console.Error.WriteLine("Expected a survey ID, response ID, certificate thumbprint, port, organization key, and admin key.");
+            return 1;
+        }
+#endif
 
         string key = Environment.GetEnvironmentVariable("EPI_SYNTHETIC_WCF_KEY");
         if (string.IsNullOrEmpty(key))
@@ -89,6 +98,10 @@ internal static class WebWcfClientProbe
                 service => service.GetOrganizationNames(new OrganizationRequest()));
             VerifyManagerService<IManagerServiceV4>("SurveyManagerServiceV4.svc", port, key,
                 service => service.GetOrganizationNames(new OrganizationRequest()));
+            VerifyOrganizationInfo(port, key, args[5]);
+            VerifySurveyControls<IManagerServiceV2>("SurveyManagerServicev2.svc", port, key, args[0]);
+            VerifySurveyControls<IManagerServiceV3>("SurveyManagerServiceV3.svc", port, key, args[0]);
+            VerifyV4OrganizationOperations(port, key, args[0], args[4]);
 #endif
             return 0;
         }
@@ -110,13 +123,12 @@ internal static class WebWcfClientProbe
         string address = "https://localhost:" + port + "/mvc/" + servicePath;
         var binding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
         var endpoint = new EndpointAddress(address);
-        var request = new OrganizationRequest();
 
-        ExpectAccessDenied<TContract>(binding, endpoint, null, request, invoke);
+        ExpectAccessDenied<TContract>(binding, endpoint, null, invoke);
         string wrongKey = (sharedKey[0] == '0' ? "1" : "0") + sharedKey.Substring(1);
-        ExpectAccessDenied<TContract>(binding, endpoint, wrongKey, request, invoke);
+        ExpectAccessDenied<TContract>(binding, endpoint, wrongKey, invoke);
 
-        OrganizationResponse response = InvokeManager(binding, endpoint, sharedKey, request, invoke);
+        OrganizationResponse response = InvokeManager(binding, endpoint, sharedKey, invoke);
         if (response == null || response.Message != "Invalid Admin Key")
             throw new InvalidOperationException(servicePath + " did not return the expected safe synthetic response.");
         Console.WriteLine("PASS: hosted " + servicePath + " executes GetOrganizationNames with the shared key and rejects missing or incorrect keys");
@@ -126,13 +138,12 @@ internal static class WebWcfClientProbe
         BasicHttpBinding binding,
         EndpointAddress endpoint,
         string sharedKey,
-        OrganizationRequest request,
         Func<TContract, OrganizationResponse> invoke)
         where TContract : class
     {
         try
         {
-            InvokeManager(binding, endpoint, sharedKey, request, invoke);
+            InvokeManager(binding, endpoint, sharedKey, invoke);
             throw new InvalidOperationException(endpoint.Uri.AbsolutePath + " accepted a missing or incorrect shared key.");
         }
         catch (FaultException ex)
@@ -142,12 +153,11 @@ internal static class WebWcfClientProbe
         }
     }
 
-    private static OrganizationResponse InvokeManager<TContract>(
+    private static TResponse InvokeManager<TContract, TResponse>(
         BasicHttpBinding binding,
         EndpointAddress endpoint,
         string sharedKey,
-        OrganizationRequest request,
-        Func<TContract, OrganizationResponse> invoke)
+        Func<TContract, TResponse> invoke)
         where TContract : class
     {
         var factory = new ChannelFactory<TContract>(binding, endpoint);
@@ -168,6 +178,60 @@ internal static class WebWcfClientProbe
             if (factory.State != CommunicationState.Closed)
                 factory.Abort();
         }
+    }
+
+    private static void VerifyOrganizationInfo(int port, string sharedKey, string adminKey)
+    {
+        var binding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
+        var endpoint = new EndpointAddress("https://localhost:" + port + "/mvc/SurveyManagerService.svc");
+        var request = new OrganizationRequest { AdminSecurityKey = Guid.Parse(adminKey) };
+        OrganizationResponse response = InvokeManager<IManagerService, OrganizationResponse>(
+            binding, endpoint, sharedKey, service => service.GetOrganizationInfo(request));
+        if (response.OrganizationList == null || !response.OrganizationList.Any(org => org.Organization == "Synthetic organization"))
+            throw new InvalidOperationException("ManagerService V1 did not return the seeded organization through GetOrganizationInfo.");
+        Console.WriteLine("PASS: hosted ManagerService V1 GetOrganizationInfo returns the synthetic organization");
+    }
+
+    private static void VerifySurveyControls<TContract>(string servicePath, int port, string sharedKey, string surveyId)
+        where TContract : class, IManagerServiceV2
+    {
+        var binding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
+        var endpoint = new EndpointAddress("https://localhost:" + port + "/mvc/" + servicePath);
+        var response = InvokeManager<TContract, SurveyControlsResponse>(
+            binding,
+            endpoint,
+            sharedKey,
+            service => service.GetSurveyControlList(new SurveyControlsRequest { SurveyId = surveyId }));
+        if (response.SurveyControlList == null ||
+            !response.SurveyControlList.Any(control => control.ControlId == "Question1" && control.ControlPrompt == "Synthetic question"))
+            throw new InvalidOperationException(servicePath + " did not return the seeded Question1 control.");
+        Console.WriteLine("PASS: hosted " + servicePath + " GetSurveyControlList returns the seeded question");
+    }
+
+    private static void VerifyV4OrganizationOperations(int port, string sharedKey, string surveyId, string organizationKey)
+    {
+        var binding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
+        var endpoint = new EndpointAddress("https://localhost:" + port + "/mvc/SurveyManagerServiceV4.svc");
+        var validRequest = new OrganizationRequest();
+        validRequest.Organization.OrganizationKey = organizationKey;
+        bool isValid = InvokeManager<IManagerServiceV4, bool>(
+            binding, endpoint, sharedKey, service => service.ValidateOrganization(validRequest));
+        if (!isValid)
+            throw new InvalidOperationException("ManagerService V4 rejected the seeded organization key.");
+
+        var invalidRequest = new OrganizationRequest();
+        invalidRequest.Organization.OrganizationKey = Guid.NewGuid().ToString();
+        bool isInvalid = InvokeManager<IManagerServiceV4, bool>(
+            binding, endpoint, sharedKey, service => service.ValidateOrganization(invalidRequest));
+        if (isInvalid)
+            throw new InvalidOperationException("ManagerService V4 accepted an unknown organization key.");
+        Console.WriteLine("PASS: hosted ManagerService V4 validates the seeded organization and rejects an unknown key");
+
+        SurveyInfoResponse surveys = InvokeManager<IManagerServiceV4, SurveyInfoResponse>(
+            binding, endpoint, sharedKey, service => service.GetAllSurveysByOrgKey(organizationKey));
+        if (surveys.SurveyInfoList == null || !surveys.SurveyInfoList.Any(survey => survey.SurveyId == surveyId))
+            throw new InvalidOperationException("ManagerService V4 did not list the seeded survey for its organization.");
+        Console.WriteLine("PASS: hosted ManagerService V4 GetAllSurveysByOrgKey returns the seeded survey");
     }
 #endif
 }
