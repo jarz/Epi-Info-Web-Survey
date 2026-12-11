@@ -30,10 +30,12 @@ without writing, and `/integrated` (enabled) must reject missing, malformed and
 unknown `SurveyId` headers and persist POST, PUT and soft-DELETE requests. It
 also sends an authenticated safe request to each hosted ManagerService V1-V4
 endpoint and checks that missing and incorrect shared keys are rejected.
-Representative manager reads also verify `GetSurveyInfo` and the seeded
-soft-deleted `GetSurveyAnswer` response on V1-V4, V1 `GetOrganizationInfo`,
-V2/V3 `GetSurveyControlList`, and V4 organization validation and survey
-listing against the seeded organization, question and survey.
+Representative DataService coverage reads the seeded soft-deleted response
+through `GetSurveyAnswer` and checks its legacy login notice. Manager reads
+also verify `GetSurveyInfo` and `GetSurveyAnswer` on V1-V4, V1
+`GetOrganizationInfo`, V2/V3 `GetSurveyControlList`, and V4 organization
+validation and survey listing
+against the seeded organization, question and survey.
 
 The unit gate checks the exact parameterized test identities in
 [WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the

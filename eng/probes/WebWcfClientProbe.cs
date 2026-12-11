@@ -62,6 +62,9 @@ internal static class WebWcfClientProbe
                     throw new InvalidOperationException("The seeded response was not found.");
                 if (client.HasResponse(args[0], Guid.NewGuid().ToString()))
                     throw new InvalidOperationException("An unknown response was reported as present.");
+#if !WEB_ENTER
+                VerifyDataServiceSurveyAnswer(client, args[1], args[5]);
+#endif
                 client.Close();
             }
             finally
@@ -122,6 +125,25 @@ internal static class WebWcfClientProbe
     }
 
 #if !WEB_ENTER
+    private static void VerifyDataServiceSurveyAnswer(
+        AuthenticatedClient client,
+        string responseId,
+        string publisherKey)
+    {
+        var request = new SurveyAnswerRequest();
+        request.ClientTag = "ABC123";
+        request.Criteria.SurveyAnswerIdList.Add(responseId);
+        request.Criteria.UserPublishKey = Guid.Parse(publisherKey);
+        SurveyAnswerResponse response = client.GetSurveyAnswer(request);
+        if (response.SurveyResponseList == null ||
+            !response.SurveyResponseList.Any(answer =>
+                answer.ResponseId == responseId && answer.Status == 0 && answer.XML.Contains("updated")))
+            throw new InvalidOperationException("DataService did not return the seeded soft-deleted response through GetSurveyAnswer.");
+        if (response.Message != "Please login and provide user credentials before accessing these methods.")
+            throw new InvalidOperationException("DataService returned an unexpected login notice: " + response.Message);
+        Console.WriteLine("PASS: shared-key client reads the seeded response through DataService GetSurveyAnswer (legacy login notice)");
+    }
+
     private static void VerifyManagerService<TContract>(
         string servicePath,
         int port,
