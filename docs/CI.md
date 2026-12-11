@@ -18,7 +18,7 @@ cross-repository revisions in sync with compatible product changes.
 `eng\Invoke-WebSurveyCiValidation.ps1` is guarded to run only in GitHub Actions
 on a hosted Windows runner. It restores the private legacy framework reference
 assemblies, rebuilds Survey API, Database-Web, and Web Survey in Release, runs
-the 194-test Web Survey unit baseline, and executes offline Edge desktop and
+the 195-test Web Survey unit baseline, and executes offline Edge desktop and
 mobile respondent-layout smokes, Survey Manager form/widget smoke, keyboard
 focus and dialog-dismissal checks, and C3/D3 rendering smoke. It then runs
 synthetic WCF/MVC validation for external and integrated service modes using
@@ -27,13 +27,18 @@ probes cover survey response entry and manager report/export behavior. The
 hosted probe also exercises the response API against LocalDB: the
 shipped-default `/mvc` site (`SurveyAPIIntegration=false`) must return 404
 without writing, and `/integrated` (enabled) must reject missing, malformed and
-unknown `SurveyId` headers and persist POST, PUT and soft-DELETE requests.
+unknown `SurveyId` headers and persist POST, PUT and soft-DELETE requests. It
+also sends an authenticated safe request to each hosted ManagerService V1-V4
+endpoint and checks that missing and incorrect shared keys are rejected.
 
 The unit gate checks the exact parameterized test identities in
 [WebSurveyTestBaseline.json](../eng/WebSurveyTestBaseline.json), not only the
-194-test total. It includes an in-memory MVC HTTP route/authentication check
+195-test total. It includes an in-memory MVC HTTP route/authentication check
 for the response API and confirms the API route is mapped only when
-`SurveyAPIIntegration` is true.
+`SurveyAPIIntegration` is true. Contract tests also pin the expected operation
+surface and legacy fault contract for ManagerService V1 through V4; these are
+contract-shape checks, not live calls to every operation. Hosted coverage
+currently exercises only `GetOrganizationNames` on each manager version.
 Missing, replaced, duplicate, failed and skipped results fail
 the gate, even when a TRX summary claims success. Aborted runs and nonzero
 runner exits also fail. Its

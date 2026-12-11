@@ -1,8 +1,10 @@
 using System;
 using System.Configuration;
+using System.Linq;
 using System.ServiceModel;
 using System.ServiceModel.Description;
 using Epi.Web.Common.Security;
+using Epi.Web.Common.Exception;
 using Epi.Web.WCF.SurveyService;
 using NUnit.Framework;
 
@@ -78,6 +80,48 @@ namespace Epi.Web.MVC.Test.Security
             {
                 Assert.That(Attribute.IsDefined(serviceType, typeof(DataServiceAuthorizationAttribute), false), Is.True,
                     serviceType.FullName);
+            }
+        }
+
+        [Test]
+        public void Manager_service_versions_preserve_the_expected_operation_contracts()
+        {
+            string[] managerV1 =
+            {
+                "GetOrganization", "GetOrganizationByKey", "GetOrganizationInfo", "GetOrganizationNames",
+                "GetSurveyAnswer", "GetSurveyInfo", "IsValidOrgKey", "PublishSurvey", "RePublishSurvey",
+                "SetOrganization", "SetSurveyInfo", "UpdateOrganizationInfo"
+            };
+            Type[] contracts = { typeof(IManagerService), typeof(IManagerServiceV2), typeof(IManagerServiceV3), typeof(IManagerServiceV4) };
+            Type[] services = { typeof(ManagerService), typeof(ManagerServiceV2), typeof(ManagerServiceV3), typeof(ManagerServiceV4) };
+            string[] managerV2 = managerV1.Concat(new[] { "GetSurveyControlList", "SetSurveyAnswer" }).ToArray();
+            string[] managerV3 = managerV2.Concat(new[] { "UpdateRecordStatus" }).ToArray();
+            string[][] expectedOperations =
+            {
+                managerV1,
+                managerV2,
+                managerV3,
+                managerV3.Concat(new[]
+                {
+                    "DeleteReport", "DeleteUser", "GetAllSurveysByOrgKey", "GetExistingUser", "GetJsonResponseAll",
+                    "GetLoginToken", "GetUserByUserId", "GetUserListByOrganization", "PublishReport",
+                    "SetJsonColumn", "SetJsonColumnAll", "SetUserInfo", "UpdateUserInfo", "ValidateOrganization"
+                }).ToArray()
+            };
+
+            for (int index = 0; index < contracts.Length; index++)
+            {
+                Type contractType = contracts[index];
+                Assert.That(contractType.IsAssignableFrom(services[index]), Is.True, services[index].FullName);
+                var contract = ContractDescription.GetContract(contractType);
+                string[] actualOperations = contract.Operations.Select(operation => operation.Name).ToArray();
+
+                Assert.That(actualOperations, Is.EquivalentTo(expectedOperations[index]), contractType.FullName);
+                foreach (var operation in contract.Operations)
+                {
+                    Assert.That(operation.Faults.Any(fault => fault.DetailType == typeof(CustomFaultException)), Is.True,
+                        contractType.Name + "." + operation.Name);
+                }
             }
         }
     }

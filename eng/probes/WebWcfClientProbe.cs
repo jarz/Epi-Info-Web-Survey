@@ -3,6 +3,12 @@ using System.Net;
 using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using System.ServiceModel;
+#if !WEB_ENTER
+using System.ServiceModel.Channels;
+using Epi.Web.Common.Message;
+using Epi.Web.Common.Security;
+using Epi.Web.WCF.SurveyService;
+#endif
 #if WEB_ENTER
 using AuthenticatedClient = Epi.Web.MVC.DataServiceClient.AuthenticatedEWEDataServiceClient;
 #else
@@ -73,6 +79,17 @@ internal static class WebWcfClientProbe
                 invalid.Abort();
             }
             Console.WriteLine("PASS: hosted WCF rejects the configured client with an incorrect key");
+
+#if !WEB_ENTER
+            VerifyManagerService<IManagerService>("SurveyManagerService.svc", port, key,
+                service => service.GetOrganizationNames(new OrganizationRequest()));
+            VerifyManagerService<IManagerServiceV2>("SurveyManagerServicev2.svc", port, key,
+                service => service.GetOrganizationNames(new OrganizationRequest()));
+            VerifyManagerService<IManagerServiceV3>("SurveyManagerServiceV3.svc", port, key,
+                service => service.GetOrganizationNames(new OrganizationRequest()));
+            VerifyManagerService<IManagerServiceV4>("SurveyManagerServiceV4.svc", port, key,
+                service => service.GetOrganizationNames(new OrganizationRequest()));
+#endif
             return 0;
         }
         catch (Exception ex)
@@ -81,4 +98,76 @@ internal static class WebWcfClientProbe
             return 1;
         }
     }
+
+#if !WEB_ENTER
+    private static void VerifyManagerService<TContract>(
+        string servicePath,
+        int port,
+        string sharedKey,
+        Func<TContract, OrganizationResponse> invoke)
+        where TContract : class
+    {
+        string address = "https://localhost:" + port + "/mvc/" + servicePath;
+        var binding = new BasicHttpBinding(BasicHttpSecurityMode.Transport);
+        var endpoint = new EndpointAddress(address);
+        var request = new OrganizationRequest();
+
+        ExpectAccessDenied<TContract>(binding, endpoint, null, request, invoke);
+        string wrongKey = (sharedKey[0] == '0' ? "1" : "0") + sharedKey.Substring(1);
+        ExpectAccessDenied<TContract>(binding, endpoint, wrongKey, request, invoke);
+
+        OrganizationResponse response = InvokeManager(binding, endpoint, sharedKey, request, invoke);
+        if (response == null || response.Message != "Invalid Admin Key")
+            throw new InvalidOperationException(servicePath + " did not return the expected safe synthetic response.");
+        Console.WriteLine("PASS: hosted " + servicePath + " executes GetOrganizationNames with the shared key and rejects missing or incorrect keys");
+    }
+
+    private static void ExpectAccessDenied<TContract>(
+        BasicHttpBinding binding,
+        EndpointAddress endpoint,
+        string sharedKey,
+        OrganizationRequest request,
+        Func<TContract, OrganizationResponse> invoke)
+        where TContract : class
+    {
+        try
+        {
+            InvokeManager(binding, endpoint, sharedKey, request, invoke);
+            throw new InvalidOperationException(endpoint.Uri.AbsolutePath + " accepted a missing or incorrect shared key.");
+        }
+        catch (FaultException ex)
+        {
+            if (!ex.Message.Contains("Access denied."))
+                throw new InvalidOperationException(endpoint.Uri.AbsolutePath + " returned an unexpected authorization fault.", ex);
+        }
+    }
+
+    private static OrganizationResponse InvokeManager<TContract>(
+        BasicHttpBinding binding,
+        EndpointAddress endpoint,
+        string sharedKey,
+        OrganizationRequest request,
+        Func<TContract, OrganizationResponse> invoke)
+        where TContract : class
+    {
+        var factory = new ChannelFactory<TContract>(binding, endpoint);
+        if (sharedKey != null)
+            factory.Endpoint.EndpointBehaviors.Add(new DataServiceClientAuthorizationBehavior(sharedKey));
+
+        TContract channel = null;
+        try
+        {
+            channel = factory.CreateChannel();
+            return invoke(channel);
+        }
+        finally
+        {
+            var communicationObject = channel as ICommunicationObject;
+            if (communicationObject != null && communicationObject.State != CommunicationState.Closed)
+                communicationObject.Abort();
+            if (factory.State != CommunicationState.Closed)
+                factory.Abort();
+        }
+    }
+#endif
 }

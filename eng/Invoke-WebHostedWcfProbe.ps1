@@ -388,7 +388,17 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
 
     $client = Join-Path $work 'WebWcfClientProbe.exe'
     Copy-Item -Path (Join-Path $bin '*.dll') -Destination $work
-    $compilerArguments = @('/nologo', '/target:exe', "/out:$client", '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.ServiceModel.dll', "/reference:$(Join-Path $work 'Epi.Web.MVC.dll')")
+    $compilerArguments = @(
+        '/nologo', '/target:exe', "/out:$client",
+        '/reference:System.dll', '/reference:System.Core.dll', '/reference:System.ServiceModel.dll',
+        "/reference:$(Join-Path $work 'Epi.Web.MVC.dll')"
+    )
+    if (-not $isEnter) {
+        $compilerArguments += @(
+            "/reference:$(Join-Path $work 'Epi.Web.Common.dll')",
+            "/reference:$(Join-Path $work 'Epi.Web.WCF.SurveyService.dll')"
+        )
+    }
     if ($isEnter) { $compilerArguments += '/define:WEB_ENTER' }
     & $compiler @compilerArguments $probeSource
     if ($LASTEXITCODE -ne 0) { throw "Could not compile the $Product WCF client probe." }
@@ -425,7 +435,19 @@ SELECT @user, OrganizationId, @role, 1 FROM dbo.SurveyMetaData WHERE SurveyId = 
     $template = Join-Path $mvcSource 'Web.config'
     if (-not (Test-Path -LiteralPath $template)) { throw "$Product configuration template not found: $template" }
     if (-not $isEnter) {
-        Copy-Item -LiteralPath (Join-Path $mvcSource $serviceFile) -Destination $mvcSite
+        foreach ($wcfServiceFile in @(
+            $serviceFile,
+            'SurveyManagerService.svc',
+            'SurveyManagerServicev2.svc',
+            'SurveyManagerServiceV3.svc',
+            'SurveyManagerServiceV4.svc'
+        )) {
+            $sourceServiceFile = Join-Path $mvcSource $wcfServiceFile
+            if (-not (Test-Path -LiteralPath $sourceServiceFile)) {
+                throw "Required Web Survey WCF endpoint file is missing: $sourceServiceFile"
+            }
+            Copy-Item -LiteralPath $sourceServiceFile -Destination $mvcSite
+        }
     }
     $mvcDocument = New-Object System.Xml.XmlDocument
     $mvcDocument.Load($template)
